@@ -18,8 +18,8 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Huninn,ui-rounded,system-ui,-apple-system,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif}
 main{max-width:520px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px 40px}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
-h1{font-size:19px;margin:0;line-height:1.35}h2{font-size:17px;margin:0 0 8px}
+header{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+header>div{flex:1}h1{font-size:19px;margin:0;line-height:1.35}h2{font-size:17px;margin:0 0 8px}
 .sub,.note{color:var(--ink2);font-size:14px}.note{margin:10px 0 0}
 section{background:var(--card);border-radius:26px;padding:18px;margin-bottom:14px}
 button,.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:22px;border:2px solid var(--line);background:var(--card);color:var(--btn);cursor:pointer;white-space:nowrap}
@@ -38,7 +38,14 @@ a{color:var(--btn)}:focus-visible{outline:3px solid var(--bar);outline-offset:2p
 .eta h3{margin:0;font-size:16px}.eta p{margin:0;font-size:14px;color:var(--ink2)}.eta .t{font-size:22px;font-weight:700;white-space:nowrap}
 #wear{background:var(--wear)}.wear{display:grid;grid-template-columns:136px 1fr;gap:14px;align-items:center}.wear ul{list-style:none;margin:0;padding:0}.wear li{padding:3px 0;line-height:1.4}.wear .main{font-size:18px;font-weight:700}
 #doll{all:unset;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent}#doll:focus-visible{outline:3px solid var(--bar);border-radius:20px}#doll.hop{animation:hop .5s}@keyframes hop{30%{transform:translateY(-14px) rotate(-5deg)}60%{transform:translateY(0) rotate(4deg)}}#talk{margin:0 0 10px;padding:8px 14px;border-radius:18px 18px 18px 4px;background:var(--card);display:inline-block}
-svg.art text{fill:#40394f;font-size:13px;font-weight:700}.wind{animation:blow 2.4s ease-in-out infinite alternate}@keyframes blow{from{transform:translateX(-6px)}to{transform:translateX(8px)}}@media (prefers-reduced-motion:reduce){.wind,#doll.hop{animation:none}}
+#again{margin-top:10px;background:transparent}h1 span{display:inline-block}.gift{font-size:22px;padding:4px 12px}
+.gift,.box{animation:wob 2.2s ease-in-out infinite;transform-origin:50% 90%}@keyframes wob{0%,70%,100%{transform:rotate(0)}76%,88%{transform:rotate(-7deg)}82%,94%{transform:rotate(7deg)}}
+.open .box{animation:shake .45s linear}@keyframes shake{20%,60%{transform:rotate(-9deg)}40%,80%{transform:rotate(9deg)}}
+.open .lid{animation:lid .8s .45s ease-out forwards}@keyframes lid{to{transform:translate(46px,-74px) rotate(65deg);opacity:0}}
+.open .base{animation:gone .35s 1.05s forwards}@keyframes gone{to{opacity:0}}
+.pop{opacity:0;transform-origin:52px 130px}.open .pop{animation:pop .7s .6s cubic-bezier(.3,1.6,.5,1) forwards}@keyframes pop{from{opacity:1;transform:translateY(30px) scale(.1)}to{opacity:1;transform:none}}
+.bit{opacity:0}.open .bit{animation:bit 1.1s .5s ease-out}@keyframes bit{0%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(300deg)}}
+svg.art text{fill:#40394f;font-size:13px;font-weight:700}.wind{animation:blow 2.4s ease-in-out infinite alternate}@keyframes blow{from{transform:translateX(-6px)}to{transform:translateX(8px)}}@media (prefers-reduced-motion:reduce){.wind,#doll.hop,.gift,.box{animation:none}}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.btn{text-decoration:none;display:inline-flex;align-items:center}
 svg{display:block;width:100%;height:auto;touch-action:pan-y}svg text{fill:var(--ink2);font-size:12px}
 #tip{min-height:24px;font-size:14px;margin:0 0 4px}
@@ -52,7 +59,7 @@ footer{font-size:13px;color:var(--ink2)}[hidden]{display:none!important}
 </head>
 <body>
 <main>
-<header><div><h1 id="day">沙鹿天氣</h1></div><button id="refresh">重新整理</button></header>
+<header><div><h1 id="day">沙鹿天氣</h1></div><button id="gift" class="gift" aria-label="打開小包子的禮物" hidden>🎁</button><button id="refresh">重新整理</button></header>
 <div class="fresh" aria-live="polite"><p id="fw"></p><p id="fb"></p><p id="fa"></p></div>
 <div id="alerts" role="alert"></div>
 
@@ -62,7 +69,7 @@ footer{font-size:13px;color:var(--ink2)}[hidden]{display:none!important}
 
 <section id="verdict" hidden aria-live="polite"><div id="scene"></div><p class="say" id="say"></p><p id="why"></p><div class="plan" id="plan"></div><div class="pick" id="pick"><span>幾點前到校</span><button type="button" data-a="07:30">7:30</button><button type="button" data-a="08:00">8:00</button></div><p class="note" id="hol" hidden></p></section>
 
-<section id="wear" hidden><h2 id="wtitle"></h2><p id="talk" aria-live="polite"></p><div class="wear"><button type="button" id="doll" aria-label="點點小包子"></button><ul id="wlist"></ul></div></section>
+<section id="wear" hidden><h2 id="wtitle"></h2><p id="talk" aria-live="polite"></p><div class="wear"><button type="button" id="doll" aria-label="點點小包子"></button><ul id="wlist"></ul></div><button type="button" id="again" hidden>🎁 再拆一次禮物</button></section>
 
 <section><h2>公車162：犁分站 ↔ 北勢國中</h2><div id="bus"></div><p class="note" id="busnote">正在讀取公車動態…</p>
  <div class="row"><a class="btn" href="https://taiwanhelper.com/bus/TXG/TXG162" target="_blank" rel="noopener">看完整即時動態</a></div></section>
@@ -166,7 +173,7 @@ function fresh(){
 function draw(){
  fresh();
  const T=target(),d=new Date(T.date+"T00:00Z"),name=T.today?"今天":"明天";
- $("day").textContent=`${name} ${d.getUTCMonth()+1}/${d.getUTCDate()}（${"日一二三四五六"[d.getUTCDay()]}）沙鹿`;
+ $("day").innerHTML=`<span>${name} ${d.getUTCMonth()+1}/${d.getUTCDate()}（${"日一二三四五六"[d.getUTCDay()]}）</span><span>沙鹿</span>`;
  $("hol").hidden=!off(T.date);$("hol").textContent=`${name}是假日，下面的公車班次已改用假日班表。`;
  for(const b of $("pick").querySelectorAll("button"))b.setAttribute("aria-pressed",b.dataset.a===S.arrive);
  const goPast=T.today&&T.m>min(S.arrive),dl=min(S.arrive),p0=busPlan({...T,today:false}),gs=Math.min(p0?p0.leave:dl-30,dl-S.ride-BUF),bs=min(S.back),span=[{s:gs,e:dl},{s:bs,e:bs+40}],al=busy?[]:activeAlerts(T.date,goPast?[span[1]]:span);
@@ -193,8 +200,8 @@ function draw(){
  if(!why.length)why.push("風不大，也不太會下雨");
  let s=why.join("，")+"。";if(v.g>=STRONG)s+="候車時請站在避風處，小心招牌和樹枝。";
  $("why").textContent=s;
- const c=clothes(v,ls,go,back,goPast,T.date);$("wtitle").textContent=`${w}造型：${c.name}`; $("scene").innerHTML=scene(v,c);$("plan").innerHTML=planText(T,v,goPast);$("pick").hidden=goPast;
- $("doll").innerHTML=doll(c);if(C?.name!==c.name)say(c,0);C=c;$("wlist").innerHTML=c.list.map((x,i)=>`<li${i?"":' class="main"'}>${x}</li>`).join("");
+ const c=clothes(v,ls,go,back,goPast,T.date); $("scene").innerHTML=scene(v,c);$("plan").innerHTML=planText(T,v,goPast);$("pick").hidden=goPast;
+ showDoll(c,w);$("wlist").innerHTML=c.list.map((x,i)=>`<li${i?"":' class="main"'}>${x}</li>`).join("");
  drawChart(hs.filter(o=>o.h>=6&&o.h<=22&&typeof o.g==="number"),go,back);
 }
 /* 穿著：看通勤時段最低體感溫度，再加上風、雨、早晚溫差 */
@@ -215,6 +222,27 @@ function clothes(v,ls,go,back,goPast,date){
  return{list,tier,rain,windy,ty:v.ty,xmas,name,talk}}
 let C=null,ti=0;
 function say(c,i){ti=i;$("talk").textContent=c.talk[i%c.talk.length]}
+/* 每日禮物：只換掉小包子的位置，警示、出門時間和穿著建議都照常顯示 */
+const LUCK=["今日小驚喜：一路綠燈券一張！","今日小驚喜：無限量好心情！","今日小驚喜：公車有位子坐的好運！","今日小驚喜：今天特別可愛券！","今日小驚喜：抱抱一個，不用還！","今日小驚喜：下午茶許可證！","今日小驚喜：準時下班好運符！","今日小驚喜：煩惱通通打包帶走！","今日小驚喜：熱湯一碗，心裡先暖！","今日小驚喜：今天會有人對你笑！"];
+let opened=false,playing=false,W0="今天";
+try{opened=localStorage.getItem("gift")===tw().date}catch{}
+const luck=()=>LUCK[Math.floor(Date.parse(tw().date)/864e5)%LUCK.length];
+const still=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+function showDoll(c,w){const first=C?.name!==c.name;C=c;W0=w;if(playing)return;
+ $("gift").hidden=opened;$("again").hidden=!opened;
+ $("wtitle").textContent=opened?`${w}造型：${c.name}`:"小包子送禮物來了！";
+ $("doll").setAttribute("aria-label",opened?"點點小包子":"打開禮物");
+ if(opened){$("doll").innerHTML=doll(c);if(first)say(c,0)}
+ else if(!$("doll").querySelector(".box")){$("doll").innerHTML=box("");$("talk").textContent="點一下禮盒，看我今天穿什麼！"}}
+function box(inner){const cs=["#ff8f80","#ffc94d","#7cc6a4","#6aabf1","#f2a7b5"];
+ const bits=[...Array(16)].map((_,i)=>{const a=Math.PI*(1.05+.9*i/15),d=62+i%3*16;return`<rect class="bit" style="--x:${Math.round(Math.cos(a)*d)}px;--y:${Math.round(Math.sin(a)*d)}px" x="49" y="78" width="${i%2?7:10}" height="7" rx="${i%2?3.5:2}" fill="${cs[i%5]}"/>`}).join("");
+ return`<svg class="art" viewBox="-16 -12 140 172" role="img" aria-label="禮盒" style="overflow:visible"><g class="box"><g class="base"><rect x="8" y="88" width="88" height="62" rx="9" fill="#6aabf1" ${K}/><rect x="44" y="88" width="16" height="62" fill="#ffe08a" ${K}/></g><g class="lid" style="transform-origin:52px 80px"><path d="M52 66Q22 34 22 54T52 66Q82 34 82 54T52 66Z" fill="#ff8f80" ${K}/><rect x="1" y="66" width="102" height="24" rx="8" fill="#8fc4f7" ${K}/><rect x="43" y="66" width="18" height="24" fill="#ffe08a" ${K}/></g></g>${inner?`<g class="pop">${inner}</g>`:""}${bits}</svg>`}
+function openGift(){if(playing||!C)return;const done=()=>{playing=false;$("doll").classList.remove("open");showDoll(C,W0);$("talk").textContent=luck()};
+ opened=true;try{localStorage.setItem("gift",tw().date)}catch{}
+ $("gift").hidden=true;$("again").hidden=true;
+ if(still())return done();
+ playing=true;const inner=doll(C).replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"");
+ $("talk").textContent="拆開囉！";$("doll").innerHTML=box(inner);void $("doll").offsetWidth;$("doll").classList.add("open");setTimeout(done,1750)}
 /* 插圖 */
 const K='stroke="#40394f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
 const face=`<path d="M-34 18C-44-8-20-26 0-34 20-26 44-8 34 18 28 31-28 31-34 18Z" fill="#fff4df" ${K}/><path d="M0-33v13M-9-28l3 10M9-28l-3 10" fill="none" ${K} stroke-width="2.5"/><circle cx="-12" cy="4" r="3.4" fill="#40394f"/><circle cx="12" cy="4" r="3.4" fill="#40394f"/><ellipse cx="-21" cy="12" rx="5.5" ry="3.5" fill="#ffab9f"/><ellipse cx="21" cy="12" rx="5.5" ry="3.5" fill="#ffab9f"/><path d="M-5 11q5 6 10 0" fill="none" ${K} stroke-width="2.5"/>`;
@@ -275,7 +303,7 @@ function drawBus(T,goPast){
  $("bus").innerHTML=goPast?item("back")+item("go"):item("go")+item("back");
  if(B!==null||last)$("busnote").textContent=(!T.today?"明天的班次":live("go")||live("back")?"右側是目前的即時預估；列出的班次":"目前沒有最新的即時預估，請重新整理或點下方按鈕查看。列出的班次")+"由發車時刻推估，可能差幾分鐘，請提早5分鐘到站。";
 }
-function fail(){W=null;fresh();$("wbody").hidden=$("verdict").hidden=$("wear").hidden=$("chartbox").hidden=true;$("wmsg").hidden=false;$("wmsg").innerHTML='現在讀不到天氣，所以先不給建議。請按「重新整理」，或看<a href="https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6601300">氣象署沙鹿預報</a>。'}
+function fail(){W=null;fresh();$("gift").hidden=true;$("wbody").hidden=$("verdict").hidden=$("wear").hidden=$("chartbox").hidden=true;$("wmsg").hidden=false;$("wmsg").innerHTML='現在讀不到天氣，所以先不給建議。請按「重新整理」，或看<a href="https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6601300">氣象署沙鹿預報</a>。'}
 async function refresh(){
  if(busy)return;busy=true;$("refresh").disabled=true;fresh();
  // 每次更新各抓一次，不使用瀏覽器暫存
@@ -292,11 +320,12 @@ $("form").onsubmit=e=>{e.preventDefault();const n={};for(const i of e.target.ele
 $("reset").onclick=()=>{S={...DEF};try{localStorage.removeItem("commute2")}catch{}fill();$("formmsg").textContent="已恢復預設。";draw()};
 $("refresh").onclick=refresh;
 $("pick").onclick=e=>{const a=e.target.dataset?.a;if(!a)return;S.arrive=a;try{localStorage.setItem("commute2",JSON.stringify(S))}catch{}fill();draw()};
-$("doll").onclick=()=>{if(!C)return;say(C,ti+1);const d=$("doll");d.classList.remove("hop");void d.offsetWidth;d.classList.add("hop")};
+$("again").onclick=openGift;$("gift").onclick=()=>{$("wear").scrollIntoView({behavior:still()?"auto":"smooth",block:"center"});setTimeout(openGift,still()?0:450)};
+$("doll").onclick=()=>{if(!C||playing)return;if(!opened)return openGift();say(C,ti+1);const d=$("doll");d.classList.remove("hop");void d.offsetWidth;d.classList.add("hop")};
 // 每次開啟、按重新整理、或離開1分鐘後回來都重抓。每次用掉1次公車查詢額度（每個IP每天20次）
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&last&&Date.now()-last>6e4)refresh()});
 addEventListener("pageshow",e=>{if(e.persisted)refresh()});
-setInterval(()=>{if(last)draw()},60000);
+let today=tw().date;setInterval(()=>{if(today!==tw().date){today=tw().date;if(!playing)opened=false}if(last)draw()},60000);
 fill();draw();refresh();
 </script>
 </body>
