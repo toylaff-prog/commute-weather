@@ -86,7 +86,7 @@ body.ahead{--bg:#dcd8f0}@media (prefers-color-scheme:dark){body.ahead{--bg:#201c
 <div id="alerts" role="alert"></div>
 
 <section id="weather" aria-live="polite"><p id="wmsg">正在讀取沙鹿天氣…</p>
- <div id="wbody" hidden><div class="sub" id="hlabel"></div><div class="hero"><b id="gust"></b><span>公尺/秒</span><span id="scale"></span></div><p class="now" id="now"></p>
+ <div id="wbody" hidden><div class="sub" id="hlabel"></div><div class="hero"><b id="gust"></b><span>級陣風</span><span id="scale"></span></div><p class="now" id="now"></p>
  <div class="legs"><div id="legGo"></div><div id="legBack"></div></div></div></section>
 
 <section id="verdict" hidden aria-live="polite"><div id="scene"></div><p class="say" id="say"></p><p id="why"></p><div class="plan" id="plan"></div><div class="pick" id="pick"><span>幾點前到校</span><button type="button" data-a="07:30">7:30</button><button type="button" data-a="08:00">8:00</button></div><p class="note" id="hol" hidden></p></section>
@@ -96,14 +96,14 @@ body.ahead{--bg:#dcd8f0}@media (prefers-color-scheme:dark){body.ahead{--bg:#201c
 <section><h2>公車162：犁分站 ↔ 北勢國中</h2><div id="bus"></div><p class="note" id="busnote">正在讀取公車動態…</p>
  <div class="row"><a class="btn" href="https://taiwanhelper.com/bus/TXG/TXG162" target="_blank" rel="noopener">看完整即時動態</a></div></section>
 
-<section id="chartbox" hidden><h2>逐時陣風（公尺/秒）</h2><p id="tip"></p><svg id="chart" viewBox="0 0 360 190" role="img" aria-label="逐時陣風長條圖，數字見下方表格"></svg>
+<section id="chartbox" hidden><h2>逐時陣風（級）</h2><p id="tip"></p><svg id="chart" viewBox="0 0 360 190" role="img" aria-label="逐時陣風長條圖，數字見下方表格"></svg>
  <details><summary>看逐時數字</summary><table><thead><tr><th>時間</th><th>陣風</th><th>體感</th><th>降雨機率</th></tr></thead><tbody id="rows"></tbody></table></details></section>
 
 <section><details id="set"><summary>設定時間與標準</summary><form id="form">
  <label>幾點前到校<input type="time" name="arrive" required></label><label>回程時間<input type="time" name="back" required></label>
  <label>走到犁分站幾分鐘<input type="number" name="walk" min="0" max="60" required></label>
  <label>騎車到學校幾分鐘<input type="number" name="ride" min="1" max="90" required></label>
- <label>陣風幾公尺/秒以上改搭公車<input type="number" name="g1" min="1" max="40" step="0.5" required></label>
+ <label>陣風幾級以上改搭公車<input type="number" name="lv" min="1" max="12" step="1" required></label>
  <label>降雨機率幾%以上改搭公車<input type="number" name="pop" min="1" max="100" required></label>
  <p><button type="button" id="freplay">再看一次小包子的信</button></p>
  <p class="note" id="formmsg">設定只存在這支手機。</p><div class="row"><button>儲存</button><button type="button" id="reset">恢復預設</button></div></form></details></section>
@@ -122,8 +122,9 @@ const LETTER={title:"這是送給你的！",
  body:"送你一顆每天陪你出門的小包子。\n風大的日子，也要暖暖地到學校。",
  sign:""}; // 署名，不寫就不顯示
 /* ===== 可調整的預設值 ===== */
-const DEF={arrive:"08:00",back:"17:00",walk:3,ride:10,g1:10,pop:30};
-const STRONG=14;    // 陣風 m/s 以上，搭公車也提醒候車小心
+const DEF={arrive:"08:00",back:"17:00",walk:3,ride:10,lv:6,pop:30};
+const STRONG=7;     // 陣風幾級以上，搭公車也提醒候車小心
+const GALE=8;       // 陣風幾級以上，沒有官方特報也在最上方提醒
 const HEAVY=4;      // 每小時雨量 mm 以上視為雨大
 const BUF=5;        // 提早幾分鐘到站或到校
 const BUSMIN=12;    // 犁分到北勢國中車程（推估）
@@ -142,7 +143,8 @@ const min=t=>{const[a,b]=t.split(":");return a*60+ +b},hm=m=>String(Math.floor(m
 // 一律用台灣時間，不受手機時區影響
 const tw=(ms=Date.now())=>{const d=new Date(ms+288e5);return{date:d.toISOString().slice(0,10),m:d.getUTCHours()*60+d.getUTCMinutes(),wd:d.getUTCDay()}};
 const off=d=>{const w=new Date(d+"T00:00Z").getUTCDay();return w===0||w===6||HOL.has(d)};
-const bf=v=>[0.3,1.6,3.4,5.5,8,10.8,13.9,17.2,20.8,24.5,28.5,32.7].filter(x=>v>=x).length;
+// 公尺/秒換成蒲福風級；沒有資料時維持空值。頁面上的風一律用級數
+const bf=v=>typeof v==="number"?[0.3,1.6,3.4,5.5,8,10.8,13.9,17.2,20.8,24.5,28.5,32.7].filter(x=>v>=x).length:null;
 const f1=v=>v.toFixed(1).replace(/\.0$/,"");
 let DAY=null; // null＝自動（回程後改看明天）；0 今天、1 明天、其他＝幾天後
 const dayAt=n=>tw(Date.now()+n*864e5).date;
@@ -155,12 +157,12 @@ function drawDays(T){const nw=nextWork(),ks=nw>1?[0,1,nw]:[0,1];
  const o=off(T.date),we=/[六日]/.test(wk(T.date));
  $("ahead").innerHTML=`<h2>🌙 ${T.name}的預告</h2><p>${md(T.date)}（${wk(T.date)}）${o?`是${we?"週末":"放假日"}，公車照假日班表。`:"是平日，公車照平日班表。"}</p><p>${T.k>1?`還有 ${T.k} 天，預報會再變，前一晚記得再看。`:"這是預報，明天出門前再看一次。"}</p>${o&&nw!==T.k?`<button type="button" data-k="${nw}">看下個上班日 ${md(dayAt(nw))}（${wk(dayAt(nw))}）</button>`:""}`}
 async function get(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(u,{signal:c.signal,cache:"no-store"});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}}
-function hours(date){const h=W.hourly;return h.time.map((t,i)=>({date:t.slice(0,10),h:+t.slice(11,13),g:h.wind_gusts_10m[i],a:h.apparent_temperature[i],p:h.precipitation_probability[i],r:h.precipitation[i]})).filter(x=>x.date===date)}
+function hours(date){const h=W.hourly;return h.time.map((t,i)=>({date:t.slice(0,10),h:+t.slice(11,13),g:bf(h.wind_gusts_10m[i]),a:h.apparent_temperature[i],p:h.precipitation_probability[i],r:h.precipitation[i]})).filter(x=>x.date===date)}
 function leg(hs,s,e){const a=Math.floor(s/60),b=Math.min(23,Math.ceil(e/60)),x=hs.filter(o=>o.h>=a&&o.h<=b);
  if(!x.length||x.some(o=>[o.g,o.a,o.p,o.r].some(v=>typeof v!=="number")))throw Error("data");
  return{a,b,g:Math.max(...x.map(o=>o.g)),t:Math.min(...x.map(o=>o.a)),p:Math.max(...x.map(o=>o.p)),r:Math.max(...x.map(o=>o.r))}}
 function decide(ls,al){const g=Math.max(...ls.map(l=>l.g)),p=Math.max(...ls.map(l=>l.p)),r=Math.max(...ls.map(l=>l.r)),ty=al.some(a=>a.ty),wa=al.some(a=>a.wind&&a.hit);
- return{g,p,r,ty,wa,t:Math.min(...ls.map(l=>l.t)),mode:ty||wa||g>=S.g1||p>=S.pop||r>=HEAVY?"bus":"ride"}}
+ return{g,p,r,ty,wa,t:Math.min(...ls.map(l=>l.t)),mode:ty||wa||g>=S.lv||p>=S.pop||r>=HEAVY?"bus":"ride"}}
 /* 去程：選到校時間前能到的最後一班；已錯過就選下一班 */
 function busPlan(T){const all=(off(T.date)?WE:WD).map(t=>min(t)+OFF.go),dl=min(S.arrive);
  let bus=all.filter(b=>b+BUSMIN<=dl).pop(),missed=false;
@@ -195,7 +197,7 @@ function activeAlerts(T,ls){const base=Date.parse(T.date+"T00:00:00+08:00");retu
 function drawAlerts(al,v,T){const url="https://www.cwa.gov.tw/V8/C/P/Warning/FIFOWS.html",till=a=>Number.isFinite(a.to)?(d=>`，到 ${+d.date.slice(5,7)}/${+d.date.slice(8)} ${hm(d.m)}`)(tw(a.to)):"";
  const big=al.filter(a=>a.ty||a.wind).sort((a,b)=>b.ty-a.ty),small=al.filter(a=>!a.ty&&!a.wind);
  let h=big.map(a=>`<div class="alert ${a.ty||a.color==="紅"?"r":a.color==="橙"?"o":""}"><h2>${a.ty?"🌀":"🚩"} ${esc(a.title)}${a.color&&!a.ty?`（臺中${a.color}色燈號）`:""}</h2><p>${a.ty?"先確認停班停課，非必要別出門，也不要騎車。":"不要騎車，路上小心招牌、樹枝和鐵皮。"}</p><details><summary>看氣象署原文</summary><p>${esc(a.text)}</p><p><a href="${url}" target="_blank" rel="noopener">到氣象署網站看</a></p></details><p>中央氣象署發布${till(a)}</p></div>`).join("");
- if(v&&v.g>=17.2&&!big.length)h+=`<div class="alert"><h2>🚩 ${T.name}預報陣風 ${bf(v.g)} 級</h2><p>這是依天氣預報判斷，不是官方特報。${A?"氣象署目前沒有涵蓋這段時間的臺中強風特報。":""}</p></div>`;
+ if(v&&v.g>=GALE&&!big.length)h+=`<div class="alert"><h2>🚩 ${T.name}預報陣風 ${v.g} 級</h2><p>這是依天氣預報判斷，不是官方特報。${A?"氣象署目前沒有涵蓋這段時間的臺中強風特報。":""}</p></div>`;
  if(small.length)h+=`<div class="alert"><p>${small.map(a=>`📣 ${esc(a.title)}${a.color?`（臺中${a.color}色燈號）`:""}${till(a)}`).join("<br>")}</p></div>`;
  $("fwarn").hidden=!big.length;$("fwarn").textContent=big.length?`⚠️ ${big.map(a=>a.title).join("、")}，先別騎車`:"";
  if($("alerts").innerHTML!==h&&$("alerts").dataset.h!==h){$("alerts").innerHTML=h;$("alerts").dataset.h=h}}
@@ -226,16 +228,16 @@ function draw(){
  const ls=goPast?[back]:[go,back],v=decide(ls,al);if(!busy)drawAlerts(al,v,T);
  $("wmsg").hidden=true;$("wbody").hidden=$("verdict").hidden=$("wear").hidden=$("chartbox").hidden=false;
  $("hlabel").textContent=goPast?"回程時段最強陣風":"通勤時段最強陣風";
- $("gust").textContent=f1(v.g);$("scale").textContent=`${bf(v.g)}級・${v.g<5.5?"微風":v.g<10?"有點風":v.g<14?"風大":v.g<17.2?"風很大":"風超大"}`;
+ $("gust").textContent=v.g;$("scale").textContent=v.g<=3?"微風":v.g<=5?"有點風":v.g===6?"風大":v.g===7?"風很大":"風超大";
  const c0=W.current,okNow=T.today&&c0&&c0.time?.slice(0,10)===T.date&&typeof c0.wind_gusts_10m==="number"&&typeof c0.apparent_temperature==="number";
- $("now").hidden=!okNow;if(okNow)$("now").textContent=`現在（${c0.time.slice(11,16)} 估計）陣風 ${f1(c0.wind_gusts_10m)}，體感 ${Math.round(c0.apparent_temperature)}°C`;
- const cell=(l,t,n,past)=>`<h3>${n} ${t}${past?"（已過）":""}</h3><p><strong>陣風 ${f1(l.g)}</strong></p><p>體感 ${Math.round(l.t)}°C</p><p>降雨機率 ${l.p}%</p>`;
+ $("now").hidden=!okNow;if(okNow)$("now").textContent=`現在（${c0.time.slice(11,16)} 估計）陣風 ${bf(c0.wind_gusts_10m)} 級，體感 ${Math.round(c0.apparent_temperature)}°C`;
+ const cell=(l,t,n,past)=>`<h3>${n} ${t}${past?"（已過）":""}</h3><p><strong>陣風 ${l.g} 級</strong></p><p>體感 ${Math.round(l.t)}°C</p><p>降雨機率 ${l.p}%</p>`;
  $("legGo").innerHTML=cell(go,S.arrive,"到校",goPast);$("legGo").className=goPast?"past":"";$("legBack").innerHTML=cell(back,S.back,"回程",false);
  $("verdict").dataset.m=v.mode;
  const w=goPast?"回程":name;
  $("say").textContent=v.ty?"先看停班停課公告！":v.mode==="bus"?`${w}搭公車吧！`:`${w}騎車出發！`;$("scene").innerHTML="";
  const why=[];
- if(v.g>=S.g1){const l=ls.find(x=>x.g===v.g);why.push(`${l===go?"去程":"回程"}時陣風達 ${f1(v.g)} 公尺/秒`)}
+ if(v.g>=S.lv){const l=ls.find(x=>x.g===v.g);why.push(`${l===go?"去程":"回程"}時陣風達 ${v.g} 級`)}
  if(v.r>=HEAVY)why.push(`可能下大雨，每小時約 ${f1(v.r)} 毫米`);else if(v.p>=S.pop)why.push(`降雨機率 ${v.p}%`);
  if(!why.length&&v.mode==="bus")why.push("氣象署發布了警特報");
  if(!why.length)why.push("風不大，也不太會下雨");
@@ -247,7 +249,7 @@ function draw(){
 }
 /* 穿著：看通勤時段最低體感溫度，再加上風、雨、早晚溫差 */
 function clothes(v,ls,go,back,goPast,date){
- const t=Math.round(v.t),tier=t<=10?0:t<=15?1:t<=20?2:t<=25?3:4,rain=v.p>=S.pop||v.r>=HEAVY,windy=v.g>=S.g1;
+ const t=Math.round(v.t),tier=t<=10?0:t<=15?1:t<=20?2:t<=25?3:4,rain=v.p>=S.pop||v.r>=HEAVY,windy=v.g>=S.lv;
  const list=[["羽絨或厚外套＋毛衣","厚外套＋長袖上衣","薄外套＋長袖上衣","長袖，或短袖加薄外套","短袖，透氣就好"][tier]];
  list.push(`最低體感 ${t}°C`);
  if(!goPast&&Math.abs(go.t-back.t)>=5)list.push(back.t<go.t?`回程體感會少 ${Math.round(go.t-back.t)} 度，外套一定要帶`:"早上比較冷，採洋蔥式穿法，中午好穿脫");
@@ -301,7 +303,7 @@ function openGift(){if(playing||!C)return;const done=()=>{playing=false;$("doll"
 const K='stroke="#40394f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
 const face=`<path d="M-34 18C-44-8-20-26 0-34 20-26 44-8 34 18 28 31-28 31-34 18Z" fill="#fff4df" ${K}/><path d="M0-33v13M-9-28l3 10M9-28l-3 10" fill="none" ${K} stroke-width="2.5"/><circle cx="-12" cy="4" r="3.4" fill="#40394f"/><circle cx="12" cy="4" r="3.4" fill="#40394f"/><ellipse cx="-21" cy="12" rx="5.5" ry="3.5" fill="#ffab9f"/><ellipse cx="21" cy="12" rx="5.5" ry="3.5" fill="#ffab9f"/><path d="M-5 11q5 6 10 0" fill="none" ${K} stroke-width="2.5"/>`;
 const gusts=n=>`<g class="wind" fill="none" stroke="#6aabf1" stroke-width="4" stroke-linecap="round">${["M8 30h52a9 9 0 1 0-9-9","M240 24h50a9 9 0 1 1-9 9","M4 62h34","M262 62h44"].slice(0,n).map(d=>`<path d="${d}"/>`).join("")}</g>`;
-function scene(v,c){const n=v.g>=STRONG?4:v.g>=S.g1?2:v.g>=5.5?1:0;
+function scene(v,c){const n=v.g>=STRONG?4:v.g>=S.lv?2:v.g>=4?1:0;
  const rain=v.p>=S.pop||v.r>=HEAVY?`<g stroke="#519ced" stroke-width="3" stroke-linecap="round">${[70,110,150,200,235,275].map((x,i)=>`<path d="M${x} ${6+i%2*8}l-4 10"/>`).join("")}</g>`:"";
  const road='<path d="M10 141h300" stroke="#40394f" stroke-width="3" stroke-linecap="round" stroke-dasharray="26 10" opacity=".35"/>';
  const wheel=(x,r)=>`<circle cx="${x}" cy="126" r="${r}" fill="#5b5470" ${K}/><circle cx="${x}" cy="126" r="${r/2.6}" fill="#fff"/>`;
@@ -327,19 +329,19 @@ function hat(c){
  if(c.tier===4)return`<path d="M-24-16Q-22-42 0-42T24-16Z" fill="#ffe08a" ${K}/><ellipse cy="-15" rx="44" ry="7" fill="#ffe08a" ${K}/><rect x="-21" y="-3" width="18" height="12" rx="5" fill="#40394f"/><rect x="3" y="-3" width="18" height="12" rx="5" fill="#40394f"/><path d="M-4 2h8" ${K}/>`;
  return""}
 function drawChart(hs,go,back){
- const L=26,R=356,T=16,Bm=164,max=Math.max(20,Math.ceil(Math.max(S.g1,...hs.map(o=>o.g))/5)*5),st=(R-L)/hs.length,y=v=>Bm-(Bm-T)*v/max;
- let s="";for(let v=0;v<=max;v+=max>25?10:5)s+=`<line x1="${L}" x2="${R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-5}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+ const L=26,R=356,T=16,Bm=164,max=Math.max(8,Math.ceil(Math.max(S.lv,...hs.map(o=>o.g))/2)*2),st=(R-L)/hs.length,y=v=>Bm-(Bm-T)*v/max;
+ let s="";for(let v=0;v<=max;v+=2)s+=`<line x1="${L}" x2="${R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-5}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
  const on=h=>(h>=go.a&&h<=go.b)||(h>=back.a&&h<=back.b);
  hs.forEach((o,i)=>{const x=L+i*st+2,w=st-4,t=y(o.g),r=Math.min(4,w/2,Bm-t);
   s+=`<path d="M${x} ${Bm}V${t+r}q0 ${-r} ${r} ${-r}h${w-2*r}q${r} 0 ${r} ${r}V${Bm}Z" fill="var(${on(o.h)?"--bar":"--bar2"})"/>`;
   if(i%2===0)s+=`<text x="${x+w/2}" y="${Bm+17}" text-anchor="middle">${o.h}</text>`;
   s+=`<rect data-i="${i}" x="${L+i*st}" y="${T}" width="${st}" height="${Bm-T}" fill="transparent"/>`});
- s+=`<line x1="${L}" x2="${R}" y1="${y(S.g1)}" y2="${y(S.g1)}" stroke="var(--ink)" stroke-dasharray="4 3" pointer-events="none"/>`;
+ s+=`<line x1="${L}" x2="${R}" y1="${y(S.lv)}" y2="${y(S.lv)}" stroke="var(--ink)" stroke-dasharray="4 3" pointer-events="none"/>`;
  $("chart").innerHTML=s;
- const base=`深色是通勤時段；虛線 ${f1(S.g1)} 以上建議搭公車。`;$("tip").textContent=base;
- $("chart").onpointerover=$("chart").onclick=e=>{const o=hs[e.target.dataset?.i];if(o)$("tip").textContent=`${o.h}:00　陣風 ${f1(o.g)}，體感 ${Math.round(o.a)}°C，降雨 ${o.p}%`};
+ const base=`深色是通勤時段；虛線 ${S.lv} 級以上建議搭公車。`;$("tip").textContent=base;
+ $("chart").onpointerover=$("chart").onclick=e=>{const o=hs[e.target.dataset?.i];if(o)$("tip").textContent=`${o.h}:00　陣風 ${o.g} 級，體感 ${Math.round(o.a)}°C，降雨 ${o.p}%`};
  $("chart").onpointerleave=e=>{if(e.pointerType==="mouse")$("tip").textContent=base};
- $("rows").innerHTML=hs.map(o=>`<tr><td>${o.h}:00</td><td>${f1(o.g)}</td><td>${Math.round(o.a)}°C</td><td>${o.p}%</td></tr>`).join("");
+ $("rows").innerHTML=hs.map(o=>`<tr><td>${o.h}:00</td><td>${o.g} 級</td><td>${Math.round(o.a)}°C</td><td>${o.p}%</td></tr>`).join("");
 }
 function sched(dir,date,from){return(off(date)?WE:WD).map(t=>min(t)+OFF[dir]).filter(m=>m>=from).slice(0,3).map(hm)}
 function liveMins(dir){const r=row(dir);if(!r)return[];return ests(r).map(m=>tw().m+m)}
