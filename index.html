@@ -55,6 +55,21 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 label{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;border-top:1px solid var(--line)}
 input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px}input[type=number]{width:84px}input[type=checkbox]{width:24px;height:24px}
 footer{font-size:13px;color:var(--ink2)}[hidden]{display:none!important}
+dialog{border:0;padding:calc(20px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));margin:0;width:100%;max-width:none;height:100%;max-height:none;background:radial-gradient(circle at 50% 38%,#fff6dc 0,#ffd9d2 60%,#f9c3cd 100%);color:#40394f;text-align:center;overflow:hidden auto}
+dialog[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}dialog:focus{outline:none}dialog h2{font-size:26px;margin:0}.go:not(.done) :is(#fhint,#fskip){visibility:hidden}#fok{margin-top:14px}
+#fwarn{margin:0;padding:8px 16px;border-radius:18px;background:#c92f30;color:#fff;font-size:15px}
+#fbox{all:unset;cursor:pointer;width:min(62vw,250px);position:relative}#fbox:focus-visible{outline:3px solid #257de0;border-radius:24px}#fbox svg{overflow:visible}
+#fbox .fg{animation:drop .9s cubic-bezier(.3,1.5,.5,1) both,wob 2.2s 1.2s ease-in-out infinite;transform-origin:50% 90%}@keyframes drop{from{transform:translateY(-420px)}to{transform:none}}
+#fbox .fdoll{position:absolute;inset:0;opacity:0;transform-origin:50% 85%}
+.go #fbox .fg{animation:shake .5s linear 2}.go #fbox .lid{animation:lid .9s 1s ease-out forwards}.go #fbox .base{animation:gone .4s 1.9s forwards}
+.go #fbox .fdoll{animation:pop .9s 1.2s cubic-bezier(.3,1.6,.5,1) forwards}
+.fbits{position:fixed;inset:0;pointer-events:none;overflow:hidden}.fbits i{position:absolute;left:50%;top:42%;width:11px;height:11px;border-radius:3px;opacity:0;font-style:normal}.fbits i.h{background:none!important;font-size:24px;width:auto;height:auto}
+.go .fbits i{animation:burst 2.6s 1.05s cubic-bezier(.15,.7,.4,1) forwards}@keyframes burst{0%{opacity:1;transform:none}45%{opacity:1;transform:translate(var(--x),var(--y)) rotate(280deg)}100%{opacity:0;transform:translate(calc(var(--x)*1.1),calc(var(--y) + 46vh)) rotate(620deg)}}
+#letter{background:#fffdf8;border-radius:26px;padding:18px 22px;max-width:400px;width:100%;box-shadow:0 8px 0 #f0b2b9}#letter h3{margin:0 0 6px;font-size:22px}#letter p{margin:0;white-space:pre-line}#lsign{text-align:right;margin-top:8px!important;color:#6b647a}
+.done #letter,.done #fok{animation:up .6s ease-out both}.done #fok{animation-delay:.25s}@keyframes up{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+#fok{background:#d1455a;border-color:#d1455a;color:#fff;font-size:18px;padding:10px 22px}#fskip{background:transparent;border-color:transparent;color:#5a4a5c;text-decoration:underline}#fhint{margin:0}
+.done #fbox{width:min(40vw,160px)}.done #fbox .fg{display:none}.done #fbox .fdoll{position:static;opacity:1;animation:none}
+@media (prefers-reduced-motion:reduce){dialog *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -83,13 +98,22 @@ footer{font-size:13px;color:var(--ink2)}[hidden]{display:none!important}
  <label>騎車到學校幾分鐘<input type="number" name="ride" min="1" max="90" required></label>
  <label>陣風幾公尺/秒以上改搭公車<input type="number" name="g1" min="1" max="40" step="0.5" required></label>
  <label>降雨機率幾%以上改搭公車<input type="number" name="pop" min="1" max="100" required></label>
+ <p><button type="button" id="freplay">再看一次小包子的信</button></p>
  <p class="note" id="formmsg">設定只存在這支手機。</p><div class="row"><button>儲存</button><button type="button" id="reset">恢復預設</button></div></form></details></section>
 
 <footer>天氣為數值模式預報，不是測站實測：<a href="https://open-meteo.com/">Open-Meteo</a>（CC BY 4.0）。公車動態資料介接「交通部TDX平台」。警特報來自中央氣象署網站。颱風、強風特報或停班停課，以<a href="https://www.cwa.gov.tw/">中央氣象署</a>與市府公告為準。</footer>
 </main>
+<dialog id="first" tabindex="-1" aria-labelledby="ftitle"><p id="fwarn" hidden></p><h2 id="ftitle">有一份禮物要給你</h2>
+<button type="button" id="fbox" aria-label="拆開禮物"></button><p id="fhint">點一下禮盒</p>
+<div id="letter" hidden><h3 id="ltitle"></h3><p id="lbody"></p><p id="lsign"></p></div>
+<button type="button" id="fok" hidden>收下禮物，看今天天氣</button><button type="button" id="fskip">先看天氣，等等再拆</button></dialog>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
+/* ===== 第一次打開的送禮的話：直接改引號裡的文字，\n 是換行 ===== */
+const LETTER={title:"這是送給你的！",
+ body:"送你一顆每天陪你出門的小包子。\n風大的日子，也要暖暖地到學校。",
+ sign:""}; // 署名，不寫就不顯示
 /* ===== 可調整的預設值 ===== */
 const DEF={arrive:"08:00",back:"17:00",walk:3,ride:10,g1:10,pop:30};
 const STRONG=14;    // 陣風 m/s 以上，搭公車也提醒候車小心
@@ -157,6 +181,7 @@ function drawAlerts(al,v){const url="https://www.cwa.gov.tw/V8/C/P/Warning/FIFOW
  let h=big.map(a=>`<div class="alert ${a.ty||a.color==="紅"?"r":a.color==="橙"?"o":""}"><h2>${a.ty?"🌀":"🚩"} ${esc(a.title)}${a.color&&!a.ty?`（臺中${a.color}色燈號）`:""}</h2><p>${a.ty?"先確認停班停課，非必要別出門，也不要騎車。":"不要騎車，路上小心招牌、樹枝和鐵皮。"}</p><details><summary>看氣象署原文</summary><p>${esc(a.text)}</p><p><a href="${url}" target="_blank" rel="noopener">到氣象署網站看</a></p></details><p>中央氣象署發布${till(a)}</p></div>`).join("");
  if(v&&v.g>=17.2&&!big.length)h+=`<div class="alert"><h2>🚩 預報陣風 ${bf(v.g)} 級</h2><p>這是依天氣預報判斷，不是官方特報。${A?"氣象署目前沒有發布臺中強風特報。":""}</p></div>`;
  if(small.length)h+=`<div class="alert"><p>${small.map(a=>`📣 ${esc(a.title)}${a.color?`（臺中${a.color}色燈號）`:""}${till(a)}`).join("<br>")}</p></div>`;
+ $("fwarn").hidden=!big.length;$("fwarn").textContent=big.length?`⚠️ ${big.map(a=>a.title).join("、")}，今天別騎車`:"";
  if($("alerts").innerHTML!==h&&$("alerts").dataset.h!==h){$("alerts").innerHTML=h;$("alerts").dataset.h=h}}
 function busTime(){const t=B?B.map(x=>Date.parse(x.SrcUpdateTime||x.UpdateTime)).filter(Number.isFinite):[];return t.length?Math.max(...t):null}
 function fresh(){
@@ -237,6 +262,19 @@ function showDoll(c,w){const first=C?.name!==c.name;C=c;W0=w;if(playing)return;
 function box(inner){const cs=["#ff8f80","#ffc94d","#7cc6a4","#6aabf1","#f2a7b5"];
  const bits=[...Array(16)].map((_,i)=>{const a=Math.PI*(1.05+.9*i/15),d=62+i%3*16;return`<rect class="bit" style="--x:${Math.round(Math.cos(a)*d)}px;--y:${Math.round(Math.sin(a)*d)}px" x="49" y="78" width="${i%2?7:10}" height="7" rx="${i%2?3.5:2}" fill="${cs[i%5]}"/>`}).join("");
  return`<svg class="art" viewBox="-16 -12 140 172" role="img" aria-label="禮盒" style="overflow:visible"><g class="box"><g class="base"><rect x="8" y="88" width="88" height="62" rx="9" fill="#6aabf1" ${K}/><rect x="44" y="88" width="16" height="62" fill="#ffe08a" ${K}/></g><g class="lid" style="transform-origin:52px 80px"><path d="M52 66Q22 34 22 54T52 66Q82 34 82 54T52 66Z" fill="#ff8f80" ${K}/><rect x="1" y="66" width="102" height="24" rx="8" fill="#8fc4f7" ${K}/><rect x="43" y="66" width="18" height="24" fill="#ffe08a" ${K}/></g></g>${inner?`<g class="pop">${inner}</g>`:""}${bits}</svg>`}
+/* 第一次打開的專屬驚喜：拆開後記在這支手機，不再自動出現。網址加 ?gift=1 可重複預覽，不留記錄 */
+const PREVIEW=new URLSearchParams(location.search).has("gift");
+function showFirst(){const D=$("first"),cs=["#ff8f80","#ffc94d","#7cc6a4","#6aabf1","#f2a7b5","#9887ef"];
+ D.className="";$("letter").hidden=$("fok").hidden=true;$("fskip").hidden=$("fhint").hidden=false;$("ftitle").textContent="有一份禮物要給你";$("fbox").disabled=false;
+ $("ltitle").textContent=LETTER.title;$("lbody").textContent=LETTER.body;$("lsign").textContent=LETTER.sign;$("lsign").hidden=!LETTER.sign;
+ const heart=`<path d="M52 126C28 108 36 92 46 95Q51 97 52 102 53 97 58 95C68 92 76 108 52 126Z" fill="#e5486a" ${K}/>`;
+ const bits=[...Array(54)].map((_,i)=>{const a=Math.PI*2*i/54,d=16+(i*7)%30;return`<i class="${i%6?"":"h"}" style="--x:${(Math.cos(a)*d*1.3).toFixed(1)}vw;--y:${(Math.sin(a)*d-12).toFixed(1)}vh;background:${cs[i%6]}">${i%6?"":"💗"}</i>`}).join("");
+ $("fbox").innerHTML=`<div class="fg">${box("")}</div><div class="fdoll">${doll({tier:2,name:"送禮小包子"}).replace("</svg>",heart+"</svg>")}</div><div class="fbits">${bits}</div>`;
+ for(const x of $("fbox").querySelectorAll(".bit"))x.remove();$("fbox").querySelector(".box").classList.remove("box");
+ if(!D.open)D.showModal();D.focus()}
+function openFirst(){const D=$("first");if(D.className)return;if(!PREVIEW)try{localStorage.setItem("firstGift","1")}catch{}
+ const end=()=>{if(!D.open)return;D.classList.add("done");$("ftitle").textContent="";$("letter").hidden=$("fok").hidden=false;$("fskip").hidden=$("fhint").hidden=true;D.focus()};
+ $("ftitle").textContent="會是什麼呢…";D.className="go";still()?end():setTimeout(end,2500)}
 function openGift(){if(playing||!C)return;const done=()=>{playing=false;$("doll").classList.remove("open");showDoll(C,W0);$("talk").textContent=luck()};
  opened=true;try{localStorage.setItem("gift",tw().date)}catch{}
  $("gift").hidden=true;$("again").hidden=true;
@@ -320,6 +358,7 @@ $("form").onsubmit=e=>{e.preventDefault();const n={};for(const i of e.target.ele
 $("reset").onclick=()=>{S={...DEF};try{localStorage.removeItem("commute2")}catch{}fill();$("formmsg").textContent="已恢復預設。";draw()};
 $("refresh").onclick=refresh;
 $("pick").onclick=e=>{const a=e.target.dataset?.a;if(!a)return;S.arrive=a;try{localStorage.setItem("commute2",JSON.stringify(S))}catch{}fill();draw()};
+$("fbox").onclick=openFirst;$("fok").onclick=$("fskip").onclick=()=>{$("first").close();scrollTo(0,0)};$("freplay").onclick=showFirst;
 $("again").onclick=openGift;$("gift").onclick=()=>{$("wear").scrollIntoView({behavior:still()?"auto":"smooth",block:"center"});setTimeout(openGift,still()?0:450)};
 $("doll").onclick=()=>{if(!C||playing)return;if(!opened)return openGift();say(C,ti+1);const d=$("doll");d.classList.remove("hop");void d.offsetWidth;d.classList.add("hop")};
 // 每次開啟、按重新整理、或離開1分鐘後回來都重抓。每次用掉1次公車查詢額度（每個IP每天20次）
@@ -327,6 +366,8 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&last&&Dat
 addEventListener("pageshow",e=>{if(e.persisted)refresh()});
 let today=tw().date;setInterval(()=>{if(today!==tw().date){today=tw().date;if(!playing)opened=false}if(last)draw()},60000);
 fill();draw();refresh();
+let seen=false;try{seen=localStorage.getItem("firstGift")==="1"}catch{}
+if(PREVIEW||!seen)showFirst();
 </script>
 </body>
 </html>
