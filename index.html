@@ -126,6 +126,10 @@ const DEF={arrive:"08:00",back:"17:00",walk:3,ride:10,lv:6,pop:30};
 const STRONG=7;     // 陣風幾級以上，搭公車也提醒候車小心
 const GALE=8;       // 陣風幾級以上，沒有官方特報也在最上方提醒
 const HEAVY=4;      // 每小時雨量 mm 以上視為雨大
+/* 穿著門檻（體感溫度°C，依家人感受調整） */
+const FREEZE=5;     // 以下：羽絨＋毛衣、圍巾毛帽手套
+const SCARF=8;      // 以下：厚外套再加圍巾；高於這個只要厚外套
+const COAT=15;      // 以下：厚外套
 const BUF=5;        // 提早幾分鐘到站或到校
 const BUSMIN=12;    // 犁分到北勢國中車程（推估）
 const AFTER=60;     // 回程時間過後幾分鐘改看明天
@@ -249,20 +253,19 @@ function draw(){
 }
 /* 穿著：看通勤時段最低體感溫度，再加上風、雨、早晚溫差 */
 function clothes(v,ls,go,back,goPast,date){
- const t=Math.round(v.t),tier=t<=10?0:t<=15?1:t<=20?2:t<=25?3:4,rain=v.p>=S.pop||v.r>=HEAVY,windy=v.g>=S.lv;
- const list=[["羽絨或厚外套＋毛衣","厚外套＋長袖上衣","薄外套＋長袖上衣","長袖，或短袖加薄外套","短袖，透氣就好"][tier]];
+ const t=Math.round(v.t),tier=t<=FREEZE?0:t<=COAT?1:t<=20?2:t<=25?3:4,rain=v.p>=S.pop||v.r>=HEAVY,windy=v.g>=S.lv,scarf=t<=SCARF;
+ const list=[["羽絨或厚外套＋毛衣",scarf?"厚外套＋圍巾":"厚外套就夠了","薄外套＋長袖上衣","長袖，或短袖加薄外套","短袖，透氣就好"][tier]];
  list.push(`最低體感 ${t}°C`);
  if(!goPast&&Math.abs(go.t-back.t)>=5)list.push(back.t<go.t?`回程體感會少 ${Math.round(go.t-back.t)} 度，外套一定要帶`:"早上比較冷，採洋蔥式穿法，中午好穿脫");
- if(tier===0)list.push("加圍巾、毛帽和手套");else if(tier===1)list.push(v.mode==="ride"?"加圍巾和防風手套":"加一條圍巾");
- else if(tier===2&&v.mode==="ride")list.push("騎車會更冷，戴手套");
- if(windy)list.push("外套選防風的，帽子要戴緊");
+ if(tier===0)list.push("加圍巾、毛帽和手套");else if(scarf&&v.mode==="ride")list.push("騎車會更冷，戴手套");
+ if(windy)list.push("外套選防風的");
  if(rain)list.push(windy?"帶雨衣，風大雨傘容易開花":"帶雨傘");
  if(tier===4)list.push("記得防曬和帶水");
  const xmas=/-12-2[45]$/.test(date);
- const name=v.ty?"安全第一包":rain?"雨衣小黃包":xmas?"聖誕小包":windy?(tier<2?"圍巾飛飛包":"披風小超人包"):["熱呼呼暖暖包","圍巾包","輕外套包","散步包","消暑冰棒包"][tier];
+ const name=v.ty?"安全第一包":rain?"雨衣小黃包":xmas?"聖誕小包":windy?(scarf?"圍巾飛飛包":"披風小超人包"):["熱呼呼暖暖包",scarf?"圍巾包":"厚外套包","輕外套包","散步包","消暑冰棒包"][tier];
  const talk=[v.ty?"颱風天，包子待在蒸籠最安全！":rain?"下雨了，包子皮不能濕掉！":windy?"風好大，我快變成飛天包子了！":tier===0?"好冷！想回蒸籠裡躲一下。":tier===4?"好熱，我快被蒸熟了！":"天氣不錯，出發囉！",
-  v.mode==="bus"?"162來了要記得招手喔。":"安全帽要扣好，慢慢騎。",tier<2?"多穿一層，才是有料的包子。":"記得喝水，包子才會水嫩。","戳我幹嘛，我又不是小籠包！","今天也辛苦了，回家吃點熱的吧。"];
- return{list,tier,rain,windy,ty:v.ty,xmas,name,talk}}
+  v.mode==="bus"?"162來了要記得招手喔。":"安全帽要扣好，慢慢騎。",scarf?"多穿一層，才是有料的包子。":tier===1?"厚外套穿好，暖暖出發！":"記得喝水，包子才會水嫩。","戳我幹嘛，我又不是小籠包！","今天也辛苦了，回家吃點熱的吧。"];
+ return{list,tier,scarf,rain,windy,ty:v.ty,xmas,name,talk}}
 let C=null,ti=0;
 function say(c,i){ti=i;$("talk").textContent=c.talk[i%c.talk.length]}
 /* 每日禮物：只換掉小包子的位置，警示、出門時間和穿著建議都照常顯示 */
@@ -316,8 +319,8 @@ function doll(c){const T=c.tier,col=c.rain?"#ffd34f":["#6f8fd8","#d98a6c","#7cc6
  const bare=T===4&&!c.rain?`<path d="M24 98L17 116M80 98L87 116" stroke="#40394f" stroke-width="13" stroke-linecap="round"/><path d="M24 98L17 116M80 98L87 116" stroke="#fff4df" stroke-width="8" stroke-linecap="round"/>`:"";
  const body=`<path d="M28 86Q52 74 76 86L${T<2?82:78} 132H${T<2?22:26}Z" fill="${col}" ${K}/>`;
  const detail=c.rain?'<path d="M52 84v46" stroke="#40394f" stroke-width="2.5"/><circle cx="60" cy="102" r="2.5" fill="#40394f"/><circle cx="60" cy="116" r="2.5" fill="#40394f"/>':T===0?'<path d="M25 104h54M24 118h56M52 84v47" stroke="#40394f" stroke-width="2.5"/>':T===1?'<path d="M52 84v47M34 114h9M61 114h9" stroke="#40394f" stroke-width="2.5" stroke-linecap="round"/>':T<4?'<path d="M44 82l8 14 8-14M52 96v35" fill="none" stroke="#40394f" stroke-width="2.5"/>':"";
- const fly=c.windy&&T<2,tail=fly?"M70 86q14-14 26-4t24-4":"M62 88l5 22",scarf=T<2?`<path d="M30 82Q52 94 74 82M${tail.slice(1)}" fill="none" stroke="#40394f" stroke-width="14" stroke-linecap="round"/><path d="${tail}M30 82Q52 94 74 82" fill="none" stroke="#ff8f80" stroke-width="9" stroke-linecap="round"/>`:"";
- const cape=c.windy&&T>1&&!c.rain?`<path d="M68 84Q96 82 122 98Q108 104 118 120Q92 118 76 128Z" fill="#ff8f80" ${K}/>`:"";
+ const fly=c.windy&&c.scarf,tail=fly?"M70 86q14-14 26-4t24-4":"M62 88l5 22",scarf=c.scarf?`<path d="M30 82Q52 94 74 82M${tail.slice(1)}" fill="none" stroke="#40394f" stroke-width="14" stroke-linecap="round"/><path d="${tail}M30 82Q52 94 74 82" fill="none" stroke="#ff8f80" stroke-width="9" stroke-linecap="round"/>`:"";
+ const cape=c.windy&&!c.scarf&&!c.rain?`<path d="M68 84Q96 82 122 98Q108 104 118 120Q92 118 76 128Z" fill="#ff8f80" ${K}/>`:"";
  const leaves=c.windy?`<g class="wind"><path d="M-8 28q10-10 18 0-10 8-18 0ZM104 40q9-8 16 1-10 7-16-1ZM-10 104q8-9 16 0-9 7-16 0Z" fill="#8fc77e" ${K} stroke-width="2"/><path d="M92 62h24M-12 70h18" stroke="#6aabf1" stroke-width="3.5" stroke-linecap="round"/></g>`:"";
  const prop=c.ty||c.rain?"":T===0?`<rect x="4" y="108" width="20" height="18" rx="4" fill="#fff" ${K}/><path d="M9 101q-3-5 0-9M18 101q-3-5 0-9" fill="none" stroke="#9b94aa" stroke-width="2.5" stroke-linecap="round"/>`:T===4?`<path d="M14 118v14" ${K}/><rect x="5" y="92" width="18" height="28" rx="9" fill="#ff9db0" ${K}/>`:"";
  return`<svg class="art" viewBox="-16 -12 140 172" role="img" aria-label="${c.name}">${leaves}${cape}${legs}${bare}${T===4&&!c.rain?arm(11,98):arm(T<2?14:10,116)}${body}${detail}<g transform="translate(52 50)">${face}${hat(c)}</g>${scarf}${prop}</svg>`}
