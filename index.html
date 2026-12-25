@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="今天怎麼去">
+<meta name="theme-color" content="#d9eef5" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#1b2233" media="(prefers-color-scheme:dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23257de0'/%3E%3Cpath d='M12 26h28a7 7 0 1 0-7-7M12 36h38a7 7 0 1 1-7 7M12 46h18' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<title>今天怎麼去｜沙鹿風量與162公車</title>
+<style>
+:root{color-scheme:light;--bg:#d9eef5;--card:#fffdf8;--ink:#40394f;--ink2:#6b647a;--line:#e6dfd6;--bar:#257de0;--bar2:#b6d5f8;--btn:#1b64be;--ride:#d8f3df;--busbg:#ffe9b8;--wear:#ffe3e0}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#1b2233;--card:#262e42;--ink:#f5f0ea;--ink2:#b9b8c8;--line:#3e4862;--bar:#519ced;--bar2:#33547a;--btn:#9dc8f7;--ride:#24473a;--busbg:#4d4128;--wear:#4c3340}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Huninn,ui-rounded,system-ui,-apple-system,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif}
+main{max-width:520px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px 40px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+h1{font-size:19px;margin:0;line-height:1.35}h2{font-size:17px;margin:0 0 8px}
+.sub,.note{color:var(--ink2);font-size:14px}.note{margin:10px 0 0}
+section{background:var(--card);border-radius:26px;padding:18px;margin-bottom:14px}
+button,.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:22px;border:2px solid var(--line);background:var(--card);color:var(--btn);cursor:pointer;white-space:nowrap}
+a{color:var(--btn)}:focus-visible{outline:3px solid var(--bar);outline-offset:2px}
+.hero{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.hero b{font-size:60px;line-height:1;font-weight:700}.hero span{font-size:18px}
+.fresh{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}.fresh p{margin:0;padding:8px 8px;border-radius:16px;background:var(--card);font-size:13px;line-height:1.4}.fresh p.bad{background:#dc3c3d;color:#fff}.now{margin:8px 0 0;font-size:15px}
+.alert{border-radius:26px;padding:14px 18px;margin-bottom:12px;background:#ffe08a;color:#40394f}.alert.o{background:#ffb067}.alert.r{background:#c92f30;color:#fff}.alert a{color:inherit}.alert h2{font-size:20px;margin:0 0 2px}.alert p{margin:0;font-size:15px}.alert details p{white-space:pre-line}.alert summary{font-size:14px}
+.pick{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0 0}.pick button[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:var(--card)}
+.plan{margin-top:12px;padding:12px 14px;border-radius:18px;background:var(--card)}.plan b{display:block;font-size:24px;line-height:1.35}.plan p{font-size:15px}
+.legs{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);margin-top:14px;padding-top:12px;gap:16px}
+.legs h3{font-size:15px;margin:0 0 2px}.legs p{margin:0;font-size:15px}.legs strong{font-size:18px}.past{opacity:.6}
+#verdict[data-m=ride]{background:var(--ride)}#verdict[data-m=bus]{background:var(--busbg)}
+.say{font-size:32px;font-weight:700;line-height:1.3;margin:4px 0}#verdict p:not(.say){margin:0}
+.eta{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.eta h3{margin:0;font-size:16px}.eta p{margin:0;font-size:14px;color:var(--ink2)}.eta .t{font-size:22px;font-weight:700;white-space:nowrap}
+#wear{background:var(--wear)}.wear{display:grid;grid-template-columns:136px 1fr;gap:14px;align-items:center}.wear ul{list-style:none;margin:0;padding:0}.wear li{padding:3px 0;line-height:1.4}.wear .main{font-size:18px;font-weight:700}
+#doll{all:unset;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent}#doll:focus-visible{outline:3px solid var(--bar);border-radius:20px}#doll.hop{animation:hop .5s}@keyframes hop{30%{transform:translateY(-14px) rotate(-5deg)}60%{transform:translateY(0) rotate(4deg)}}#talk{margin:0 0 10px;padding:8px 14px;border-radius:18px 18px 18px 4px;background:var(--card);display:inline-block}
+svg.art text{fill:#40394f;font-size:13px;font-weight:700}.wind{animation:blow 2.4s ease-in-out infinite alternate}@keyframes blow{from{transform:translateX(-6px)}to{transform:translateX(8px)}}@media (prefers-reduced-motion:reduce){.wind,#doll.hop{animation:none}}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.btn{text-decoration:none;display:inline-flex;align-items:center}
+svg{display:block;width:100%;height:auto;touch-action:pan-y}svg text{fill:var(--ink2);font-size:12px}
+#tip{min-height:24px;font-size:14px;margin:0 0 4px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+summary::after{content:"▾";margin-left:8px}details[open]>summary::after{content:"▴"}summary::-webkit-details-marker{display:none}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}td,th{padding:5px 4px;text-align:right;border-top:1px solid var(--line)}td:first-child,th:first-child{text-align:left}
+label{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;border-top:1px solid var(--line)}
+input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px}input[type=number]{width:84px}input[type=checkbox]{width:24px;height:24px}
+footer{font-size:13px;color:var(--ink2)}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1 id="day">沙鹿天氣</h1></div><button id="refresh">重新整理</button></header>
+<div class="fresh" aria-live="polite"><p id="fw"></p><p id="fb"></p><p id="fa"></p></div>
+<div id="alerts" role="alert"></div>
+
+<section id="weather" aria-live="polite"><p id="wmsg">正在讀取沙鹿天氣…</p>
+ <div id="wbody" hidden><div class="sub" id="hlabel"></div><div class="hero"><b id="gust"></b><span>公尺/秒</span><span id="scale"></span></div><p class="now" id="now"></p>
+ <div class="legs"><div id="legGo"></div><div id="legBack"></div></div></div></section>
+
+<section id="verdict" hidden aria-live="polite"><div id="scene"></div><p class="say" id="say"></p><p id="why"></p><div class="plan" id="plan"></div><div class="pick" id="pick"><span>幾點前到校</span><button type="button" data-a="07:30">7:30</button><button type="button" data-a="08:00">8:00</button></div><p class="note" id="hol" hidden></p></section>
+
+<section id="wear" hidden><h2 id="wtitle"></h2><p id="talk" aria-live="polite"></p><div class="wear"><button type="button" id="doll" aria-label="點點小包子"></button><ul id="wlist"></ul></div></section>
+
+<section><h2>公車162：犁分站 ↔ 北勢國中</h2><div id="bus"></div><p class="note" id="busnote">正在讀取公車動態…</p>
+ <div class="row"><a class="btn" href="https://taiwanhelper.com/bus/TXG/TXG162" target="_blank" rel="noopener">看完整即時動態</a></div></section>
+
+<section id="chartbox" hidden><h2>逐時陣風（公尺/秒）</h2><p id="tip"></p><svg id="chart" viewBox="0 0 360 190" role="img" aria-label="逐時陣風長條圖，數字見下方表格"></svg>
+ <details><summary>看逐時數字</summary><table><thead><tr><th>時間</th><th>陣風</th><th>體感</th><th>降雨機率</th></tr></thead><tbody id="rows"></tbody></table></details></section>
+
+<section><details id="set"><summary>設定時間與標準</summary><form id="form">
+ <label>幾點前到校<input type="time" name="arrive" required></label><label>回程時間<input type="time" name="back" required></label>
+ <label>走到犁分站幾分鐘<input type="number" name="walk" min="0" max="60" required></label>
+ <label>騎車到學校幾分鐘<input type="number" name="ride" min="1" max="90" required></label>
+ <label>陣風幾公尺/秒以上改搭公車<input type="number" name="g1" min="1" max="40" step="0.5" required></label>
+ <label>降雨機率幾%以上改搭公車<input type="number" name="pop" min="1" max="100" required></label>
+ <p class="note" id="formmsg">設定只存在這支手機。</p><div class="row"><button>儲存</button><button type="button" id="reset">恢復預設</button></div></form></details></section>
+
+<footer>天氣為數值模式預報，不是測站實測：<a href="https://open-meteo.com/">Open-Meteo</a>（CC BY 4.0）。公車動態資料介接「交通部TDX平台」。警特報來自中央氣象署網站。颱風、強風特報或停班停課，以<a href="https://www.cwa.gov.tw/">中央氣象署</a>與市府公告為準。</footer>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+/* ===== 可調整的預設值 ===== */
+const DEF={arrive:"08:00",back:"17:00",walk:3,ride:10,g1:10,pop:30};
+const STRONG=14;    // 陣風 m/s 以上，搭公車也提醒候車小心
+const HEAVY=4;      // 每小時雨量 mm 以上視為雨大
+const BUF=5;        // 提早幾分鐘到站或到校
+const BUSMIN=12;    // 犁分到北勢國中車程（推估）
+const AFTER=60;     // 回程時間過後幾分鐘改看明天
+const LAT=24.234,LON=120.570;
+/* 靜宜大學發車時刻（TDX，2026-12-25）。站點時間＝發車＋推估分鐘 */
+const WD="05:20 06:00 06:35 07:10 07:40 08:10 08:40 09:20 09:50 10:20 10:50 11:10 12:10 12:40 13:10 13:50 14:15 14:35 14:50 15:30 15:50 16:10 16:30 17:15 17:50 18:20 19:55 21:20".split(" ");
+const WE="05:20 06:00 06:35 07:40 08:10 09:20 09:40 10:20 11:00 12:00 12:50 13:50 14:15 14:35 15:30 15:50 16:15 17:30 18:20 19:55 21:20".split(" ");
+const OFF={go:44,back:3};
+const HOL=new Set("2026-12-25 2027-01-01 2027-02-04 2027-02-05 2027-02-08 2027-02-09 2027-02-10 2027-03-01 2027-04-05 2027-04-06 2027-04-30 2027-06-09 2027-09-15 2027-09-28 2027-10-11 2027-10-25 2027-12-24 2027-12-31".split(" "));
+/* ========================= */
+const OLDW=30,OLDB=5; // 天氣、公車資料超過幾分鐘就標示過舊
+let S=load(),W=null,B=null,A=null,last=0,busy=false;
+function load(){try{return{...DEF,...JSON.parse(localStorage.getItem("commute2")||"{}")}}catch{return{...DEF}}}
+const min=t=>{const[a,b]=t.split(":");return a*60+ +b},hm=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+// 一律用台灣時間，不受手機時區影響
+const tw=(ms=Date.now())=>{const d=new Date(ms+288e5);return{date:d.toISOString().slice(0,10),m:d.getUTCHours()*60+d.getUTCMinutes(),wd:d.getUTCDay()}};
+const off=d=>{const w=new Date(d+"T00:00Z").getUTCDay();return w===0||w===6||HOL.has(d)};
+const bf=v=>[0.3,1.6,3.4,5.5,8,10.8,13.9,17.2,20.8,24.5,28.5,32.7].filter(x=>v>=x).length;
+const f1=v=>v.toFixed(1).replace(/\.0$/,"");
+function target(){const n=tw();if(n.m<=min(S.back)+AFTER)return{date:n.date,today:true,m:n.m};return{date:tw(Date.now()+864e5).date,today:false,m:-1}}
+async function get(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(u,{signal:c.signal,cache:"no-store"});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+function hours(date){const h=W.hourly;return h.time.map((t,i)=>({date:t.slice(0,10),h:+t.slice(11,13),g:h.wind_gusts_10m[i],a:h.apparent_temperature[i],p:h.precipitation_probability[i],r:h.precipitation[i]})).filter(x=>x.date===date)}
+function leg(hs,s,e){const a=Math.floor(s/60),b=Math.min(23,Math.ceil(e/60)),x=hs.filter(o=>o.h>=a&&o.h<=b);
+ if(!x.length||x.some(o=>[o.g,o.a,o.p,o.r].some(v=>typeof v!=="number")))throw Error("data");
+ return{a,b,g:Math.max(...x.map(o=>o.g)),t:Math.min(...x.map(o=>o.a)),p:Math.max(...x.map(o=>o.p)),r:Math.max(...x.map(o=>o.r))}}
+function decide(ls,al){const g=Math.max(...ls.map(l=>l.g)),p=Math.max(...ls.map(l=>l.p)),r=Math.max(...ls.map(l=>l.r)),ty=al.some(a=>a.ty),wa=al.some(a=>a.wind&&a.hit);
+ return{g,p,r,ty,wa,t:Math.min(...ls.map(l=>l.t)),mode:ty||wa||g>=S.g1||p>=S.pop||r>=HEAVY?"bus":"ride"}}
+/* 去程：選到校時間前能到的最後一班；已錯過就選下一班 */
+function busPlan(T){const all=(off(T.date)?WE:WD).map(t=>min(t)+OFF.go),dl=min(S.arrive);
+ let bus=all.filter(b=>b+BUSMIN<=dl).pop(),missed=false;
+ if(T.today&&(bus===undefined||T.m+S.walk>bus)){const n=all.find(b=>b>=T.m+S.walk);missed=bus!==undefined;bus=n}
+ if(bus===undefined)return null;
+ let at=bus,isLive=false;if(T.today){const l=liveMins("go").filter(m=>Math.abs(m-bus)<=12).sort((a,b)=>Math.abs(a-bus)-Math.abs(b-bus))[0];if(l!==undefined){at=l;isLive=true}}
+ const next=all.find(b=>b>bus);
+ return{at,isLive,missed,arr:at+BUSMIN,late:at+BUSMIN>dl,leave:at-S.walk-(isLive?2:BUF),close:next!==undefined&&next+BUSMIN>dl&&next+BUSMIN<=dl+5?next:null}}
+function planText(T,v,goPast){
+ const dl=min(S.arrive),count=l=>{if(!T.today)return`${hm(l)} 出門`;const d=l-T.m;return d<=0?"現在就出門！":d<=60?`再 ${d} 分鐘出門（${hm(l)}）`:`${hm(l)} 出門`};
+ if(goPast){const l=sched("back",T.date,Math.max(min(S.back),T.today?T.m:0));return v.mode==="bus"?l.length?`<b>搭 ${l[0]} 的162</b><p>在北勢國中站上車，請提早${BUF}分鐘到站（推估時刻）。</p>`:"<b>回程時間後沒有162了</b><p>請先安排其他方式回家。</p>":`<b>${S.back} 騎車回家</b><p>天黑得早，記得開大燈。</p>`}
+ if(v.mode==="ride")return`<b>${count(dl-S.ride-BUF)}</b><p>騎車約 ${S.ride} 分鐘（估計值，可在設定修改），提早 ${BUF} 分鐘到。</p>`;
+ const p=busPlan(T);if(!p)return"<b>今天沒有能搭的162了</b><p>請改用其他方式。</p>";
+ let x=`${v.ty?"如果照常上班上課：":""}搭 ${hm(p.at)} 的162${p.isLive?"（即時預估）":"（推估時刻）"}，走路 ${S.walk} 分鐘，約 ${hm(p.arr)} 到北勢國中站。`;
+ if(p.late)x+=`<strong> 比 ${S.arrive} 晚約 ${p.arr-dl} 分鐘，趕時間請改用其他方式。</strong>`;else if(p.close!==null&&!p.missed)x+=` 下一班 ${hm(p.close)} 約 ${hm(p.close+BUSMIN)} 到，會晚一點點，別冒險。`;
+ return`<b>${count(p.leave)}</b><p>${x}</p>`}
+/* 中央氣象署官方警特報：在隔離的 iframe 讀取，碰不到這個網頁的內容 */
+function getAlerts(){return new Promise((ok,no)=>{const f=document.createElement("iframe");f.sandbox="allow-scripts";f.hidden=true;
+ const end=(fn,x)=>{clearTimeout(t);removeEventListener("message",on);f.remove();fn(x)},on=e=>{if(e.source===f.contentWindow)e.data&&typeof e.data.c==="object"&&e.data.c?end(ok,parseAlerts(e.data)):end(no,Error("alert"))},t=setTimeout(()=>end(no,Error("timeout")),12000);
+ addEventListener("message",on);
+ f.srcdoc=`<script src="https://www.cwa.gov.tw/Data/js/warn/Warning_Content.js?_=${Date.now()}"><\/script><script>var g=function(n){try{var x=window[n];return !!x&&JSON.stringify(x).length>2}catch(e){return false}};parent.postMessage(typeof WarnContent==="object"?{c:JSON.parse(JSON.stringify(WarnContent)),ty:g("WarnContent_TyWarn")||g("WarnContent_TyWind")}:null,"*")<\/script>`;
+ document.body.append(f)})}
+const esc=x=>String(x).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+function parseAlerts(d){const ms=x=>Date.parse(String(x).replace(/\//g,"-").replace(" ","T")+":00+08:00"),out=[];
+ for(const k in d.c){const c=d.c[k]?.C;if(!c?.title)continue;const title=String(c.title),text=String(c.content_web||c.content||""),ty=/颱風/.test(title);
+  if(!ty&&!/[臺台]中/.test(text))continue; // 只留臺中有關的；颱風警報一律顯示
+  let color="";for(const m of text.matchAll(/【([黃橙紅])色燈號[^】]*】([^【]*)/g))if(/[臺台]中/.test(m[2].split("\n\n")[0])&&"黃橙紅".indexOf(m[1])>"黃橙紅".indexOf(color||"黃")-(color?0:1))color=m[1];
+  out.push({title,text:String(c.content||text).replace(/&quot;/g,'"').trim(),ty,wind:/強風/.test(title),color,from:ms(c.issued),to:ms(c.validto)})}
+ if(d.ty&&!out.some(a=>a.ty))out.push({title:"颱風警報",text:"氣象署已發布颱風相關警報，詳細內容請看氣象署網站。",ty:true,wind:false,color:"紅",from:0,to:Infinity});
+ return out}
+function activeAlerts(date,ls){const base=Date.parse(date+"T00:00:00+08:00");return(A||[]).filter(a=>!(a.to<Date.now())).map(a=>({...a,hit:ls.some(l=>base+l.s*6e4<=(Number.isFinite(a.to)||a.to===Infinity?a.to:Infinity)&&base+l.e*6e4>=(a.from||0))}))}
+function drawAlerts(al,v){const url="https://www.cwa.gov.tw/V8/C/P/Warning/FIFOWS.html",till=a=>Number.isFinite(a.to)?(d=>`，到 ${+d.date.slice(5,7)}/${+d.date.slice(8)} ${hm(d.m)}`)(tw(a.to)):"";
+ const big=al.filter(a=>a.ty||a.wind).sort((a,b)=>b.ty-a.ty),small=al.filter(a=>!a.ty&&!a.wind);
+ let h=big.map(a=>`<div class="alert ${a.ty||a.color==="紅"?"r":a.color==="橙"?"o":""}"><h2>${a.ty?"🌀":"🚩"} ${esc(a.title)}${a.color&&!a.ty?`（臺中${a.color}色燈號）`:""}</h2><p>${a.ty?"先確認停班停課，非必要別出門，也不要騎車。":"不要騎車，路上小心招牌、樹枝和鐵皮。"}</p><details><summary>看氣象署原文</summary><p>${esc(a.text)}</p><p><a href="${url}" target="_blank" rel="noopener">到氣象署網站看</a></p></details><p>中央氣象署發布${till(a)}</p></div>`).join("");
+ if(v&&v.g>=17.2&&!big.length)h+=`<div class="alert"><h2>🚩 預報陣風 ${bf(v.g)} 級</h2><p>這是依天氣預報判斷，不是官方特報。${A?"氣象署目前沒有發布臺中強風特報。":""}</p></div>`;
+ if(small.length)h+=`<div class="alert"><p>${small.map(a=>`📣 ${esc(a.title)}${a.color?`（臺中${a.color}色燈號）`:""}${till(a)}`).join("<br>")}</p></div>`;
+ if($("alerts").innerHTML!==h&&$("alerts").dataset.h!==h){$("alerts").innerHTML=h;$("alerts").dataset.h=h}}
+function busTime(){const t=B?B.map(x=>Date.parse(x.SrcUpdateTime||x.UpdateTime)).filter(Number.isFinite):[];return t.length?Math.max(...t):null}
+function fresh(){
+ const put=(id,txt,bad)=>{$(id).innerHTML=txt;$(id).className=bad?"bad":""};
+ if(busy){put("fw","天氣<br>更新中…");put("fb","公車<br>更新中…");put("fa","特報<br>更新中…");return}
+ const wa=Math.floor((Date.now()-last)/6e4),bt=busTime(),ba=bt===null?0:Math.floor((Date.now()-bt)/6e4);
+ if(!W)put("fw","⚠️ 天氣<br>抓不到",true);
+ else if(wa>=OLDW)put("fw",`⚠️ 天氣<br>${wa} 分鐘前`,true);
+ else put("fw",`✅ 天氣<br>${hm(tw(last).m)} 抓取`);
+ if(bt===null)put("fb","⚠️ 公車<br>抓不到",true);
+ else if(ba>=OLDB)put("fb",`⚠️ 公車過舊<br>停在 ${hm(tw(bt).m)}`,true);
+ else put("fb",`✅ 公車<br>${hm(tw(bt).m)} 資料`);
+ if(!A)put("fa","⚠️ 官方特報<br>抓不到",true);else if(wa>=OLDW)put("fa",`⚠️ 官方特報<br>${wa} 分鐘前`,true);else put("fa",`✅ 官方特報<br>${hm(tw(last).m)} 查詢`)}
+function draw(){
+ fresh();
+ const T=target(),d=new Date(T.date+"T00:00Z"),name=T.today?"今天":"明天";
+ $("day").textContent=`${name} ${d.getUTCMonth()+1}/${d.getUTCDate()}（${"日一二三四五六"[d.getUTCDay()]}）沙鹿`;
+ $("hol").hidden=!off(T.date);$("hol").textContent=`${name}是假日，下面的公車班次已改用假日班表。`;
+ for(const b of $("pick").querySelectorAll("button"))b.setAttribute("aria-pressed",b.dataset.a===S.arrive);
+ const goPast=T.today&&T.m>min(S.arrive),dl=min(S.arrive),p0=busPlan({...T,today:false}),gs=Math.min(p0?p0.leave:dl-30,dl-S.ride-BUF),bs=min(S.back),span=[{s:gs,e:dl},{s:bs,e:bs+40}],al=busy?[]:activeAlerts(T.date,goPast?[span[1]]:span);
+ drawBus(T,goPast);
+ if(!busy)drawAlerts(al,null);
+ if(!W)return;
+ let hs,go,back;
+ try{hs=hours(T.date);go=leg(hs,gs,dl);back=leg(hs,bs,bs+40)}catch{return fail()}
+ const ls=goPast?[back]:[go,back],v=decide(ls,al);if(!busy)drawAlerts(al,v);
+ $("wmsg").hidden=true;$("wbody").hidden=$("verdict").hidden=$("wear").hidden=$("chartbox").hidden=false;
+ $("hlabel").textContent=goPast?"回程時段最強陣風":"通勤時段最強陣風";
+ $("gust").textContent=f1(v.g);$("scale").textContent=`${bf(v.g)}級・${v.g<5.5?"微風":v.g<10?"有點風":v.g<14?"風大":v.g<17.2?"風很大":"風超大"}`;
+ const c0=W.current,okNow=T.today&&c0&&c0.time?.slice(0,10)===T.date&&typeof c0.wind_gusts_10m==="number"&&typeof c0.apparent_temperature==="number";
+ $("now").hidden=!okNow;if(okNow)$("now").textContent=`現在（${c0.time.slice(11,16)} 估計）陣風 ${f1(c0.wind_gusts_10m)}，體感 ${Math.round(c0.apparent_temperature)}°C`;
+ const cell=(l,t,n,past)=>`<h3>${n} ${t}${past?"（已過）":""}</h3><p><strong>陣風 ${f1(l.g)}</strong></p><p>體感 ${Math.round(l.t)}°C</p><p>降雨機率 ${l.p}%</p>`;
+ $("legGo").innerHTML=cell(go,S.arrive,"到校",goPast);$("legGo").className=goPast?"past":"";$("legBack").innerHTML=cell(back,S.back,"回程",false);
+ $("verdict").dataset.m=v.mode;
+ const w=goPast?"回程":name;
+ $("say").textContent=v.ty?"先看停班停課公告！":v.mode==="bus"?`${w}搭公車吧！`:`${w}騎車出發！`;$("scene").innerHTML="";
+ const why=[];
+ if(v.g>=S.g1){const l=ls.find(x=>x.g===v.g);why.push(`${l===go?"去程":"回程"}時陣風達 ${f1(v.g)} 公尺/秒`)}
+ if(v.r>=HEAVY)why.push(`可能下大雨，每小時約 ${f1(v.r)} 毫米`);else if(v.p>=S.pop)why.push(`降雨機率 ${v.p}%`);
+ if(!why.length&&v.mode==="bus")why.push("氣象署發布了警特報");
+ if(!why.length)why.push("風不大，也不太會下雨");
+ let s=why.join("，")+"。";if(v.g>=STRONG)s+="候車時請站在避風處，小心招牌和樹枝。";
+ $("why").textContent=s;
+ const c=clothes(v,ls,go,back,goPast,T.date);$("wtitle").textContent=`${w}造型：${c.name}`; $("scene").innerHTML=scene(v,c);$("plan").innerHTML=planText(T,v,goPast);$("pick").hidden=goPast;
+ $("doll").innerHTML=doll(c);if(C?.name!==c.name)say(c,0);C=c;$("wlist").innerHTML=c.list.map((x,i)=>`<li${i?"":' class="main"'}>${x}</li>`).join("");
+ drawChart(hs.filter(o=>o.h>=6&&o.h<=22&&typeof o.g==="number"),go,back);
+}
+/* 穿著：看通勤時段最低體感溫度，再加上風、雨、早晚溫差 */
+function clothes(v,ls,go,back,goPast,date){
+ const t=Math.round(v.t),tier=t<=10?0:t<=15?1:t<=20?2:t<=25?3:4,rain=v.p>=S.pop||v.r>=HEAVY,windy=v.g>=S.g1;
+ const list=[["羽絨或厚外套＋毛衣","厚外套＋長袖上衣","薄外套＋長袖上衣","長袖，或短袖加薄外套","短袖，透氣就好"][tier]];
+ list.push(`最低體感 ${t}°C`);
+ if(!goPast&&Math.abs(go.t-back.t)>=5)list.push(back.t<go.t?`回程體感會少 ${Math.round(go.t-back.t)} 度，外套一定要帶`:"早上比較冷，採洋蔥式穿法，中午好穿脫");
+ if(tier===0)list.push("加圍巾、毛帽和手套");else if(tier===1)list.push(v.mode==="ride"?"加圍巾和防風手套":"加一條圍巾");
+ else if(tier===2&&v.mode==="ride")list.push("騎車會更冷，戴手套");
+ if(windy)list.push("外套選防風的，帽子要戴緊");
+ if(rain)list.push(windy?"帶雨衣，風大雨傘容易開花":"帶雨傘");
+ if(tier===4)list.push("記得防曬和帶水");
+ const xmas=/-12-2[45]$/.test(date);
+ const name=v.ty?"安全第一包":rain?"雨衣小黃包":xmas?"聖誕小包":windy?(tier<2?"圍巾飛飛包":"披風小超人包"):["熱呼呼暖暖包","圍巾包","輕外套包","散步包","消暑冰棒包"][tier];
+ const talk=[v.ty?"颱風天，包子待在蒸籠最安全！":rain?"下雨了，包子皮不能濕掉！":windy?"風好大，我快變成飛天包子了！":tier===0?"好冷！想回蒸籠裡躲一下。":tier===4?"好熱，我快被蒸熟了！":"天氣不錯，出發囉！",
+  v.mode==="bus"?"162來了要記得招手喔。":"安全帽要扣好，慢慢騎。",tier<2?"多穿一層，才是有料的包子。":"記得喝水，包子才會水嫩。","戳我幹嘛，我又不是小籠包！","今天也辛苦了，回家吃點熱的吧。"];
+ return{list,tier,rain,windy,ty:v.ty,xmas,name,talk}}
+let C=null,ti=0;
+function say(c,i){ti=i;$("talk").textContent=c.talk[i%c.talk.length]}
+/* 插圖 */
+const K='stroke="#40394f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+const face=`<path d="M-34 18C-44-8-20-26 0-34 20-26 44-8 34 18 28 31-28 31-34 18Z" fill="#fff4df" ${K}/><path d="M0-33v13M-9-28l3 10M9-28l-3 10" fill="none" ${K} stroke-width="2.5"/><circle cx="-12" cy="4" r="3.4" fill="#40394f"/><circle cx="12" cy="4" r="3.4" fill="#40394f"/><ellipse cx="-21" cy="12" rx="5.5" ry="3.5" fill="#ffab9f"/><ellipse cx="21" cy="12" rx="5.5" ry="3.5" fill="#ffab9f"/><path d="M-5 11q5 6 10 0" fill="none" ${K} stroke-width="2.5"/>`;
+const gusts=n=>`<g class="wind" fill="none" stroke="#6aabf1" stroke-width="4" stroke-linecap="round">${["M8 30h52a9 9 0 1 0-9-9","M240 24h50a9 9 0 1 1-9 9","M4 62h34","M262 62h44"].slice(0,n).map(d=>`<path d="${d}"/>`).join("")}</g>`;
+function scene(v,c){const n=v.g>=STRONG?4:v.g>=S.g1?2:v.g>=5.5?1:0;
+ const rain=v.p>=S.pop||v.r>=HEAVY?`<g stroke="#519ced" stroke-width="3" stroke-linecap="round">${[70,110,150,200,235,275].map((x,i)=>`<path d="M${x} ${6+i%2*8}l-4 10"/>`).join("")}</g>`:"";
+ const road='<path d="M10 141h300" stroke="#40394f" stroke-width="3" stroke-linecap="round" stroke-dasharray="26 10" opacity=".35"/>';
+ const wheel=(x,r)=>`<circle cx="${x}" cy="126" r="${r}" fill="#5b5470" ${K}/><circle cx="${x}" cy="126" r="${r/2.6}" fill="#fff"/>`;
+ const bus=`<rect x="66" y="34" width="190" height="90" rx="22" fill="#ffc94d" ${K}/><rect x="80" y="48" width="96" height="42" rx="10" fill="#e4f5fb" ${K}/><clipPath id="win"><rect x="81" y="49" width="94" height="40" rx="9"/></clipPath><g clip-path="url(#win)"><g transform="translate(128 80) scale(.72)">${face}${hat(c)}</g></g><rect x="188" y="48" width="54" height="42" rx="10" fill="#e4f5fb" ${K}/><rect x="136" y="99" width="50" height="17" rx="6" fill="#fff" ${K} stroke-width="2"/><text x="161" y="112" text-anchor="middle">162</text><circle cx="246" cy="106" r="5" fill="#fff" ${K} stroke-width="2"/>${wheel(108,14)}${wheel(214,14)}`;
+ const ride=`<path d="M112 122c-6-22 6-32 24-32h18l12 22h22l10-50" fill="none" stroke="#40394f" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="M112 122c-6-22 6-32 24-32h18l12 22h22l10-50" fill="none" stroke="#ff8f80" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M186 58h20" ${K} stroke-width="6"/><path d="M134 88q2-26 18-28 16 2 16 28Z" fill="#7cc6a4" ${K}/><path d="M160 72l28-8" ${K} stroke-width="6"/>${wheel(118,14)}${wheel(204,14)}<g transform="translate(150 42) scale(.82)">${face}<path d="M-37 0C-38-30-16-42 0-42S38-30 37 0Q0-14-37 0Z" fill="#6aabf1" ${K}/></g>`;
+ return`<svg class="art" viewBox="0 0 320 146" role="img" aria-label="${v.mode==="bus"?"小包子坐在公車上":"小包子騎車"}">${road}${v.mode==="bus"?bus:ride}${gusts(n)}${rain}</svg>`}
+function doll(c){const T=c.tier,col=c.rain?"#ffd34f":["#6f8fd8","#d98a6c","#7cc6a4","#f2a7b5","#8ecbf0"][T];
+ const legs=`<path d="M41 128v20M63 128v20" stroke="#5b5470" stroke-width="11" stroke-linecap="round"/>${c.rain?`<path d="M41 140v11h-6M63 140v11h6" fill="none" stroke="#40394f" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/><path d="M41 140v11h-6M63 140v11h6" fill="none" stroke="#ff8f80" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>`:`<path d="M36 152h10M59 152h10" stroke="#40394f" stroke-width="7" stroke-linecap="round"/>`}`;
+ const arm=(w,e)=>`<path d="M30 92Q18 ${e-10} 17 ${e}M74 92Q86 ${e-10} 87 ${e}" fill="none" stroke="#40394f" stroke-width="${w+5}" stroke-linecap="round"/><path d="M30 92Q18 ${e-10} 17 ${e}M74 92Q86 ${e-10} 87 ${e}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+ const bare=T===4&&!c.rain?`<path d="M24 98L17 116M80 98L87 116" stroke="#40394f" stroke-width="13" stroke-linecap="round"/><path d="M24 98L17 116M80 98L87 116" stroke="#fff4df" stroke-width="8" stroke-linecap="round"/>`:"";
+ const body=`<path d="M28 86Q52 74 76 86L${T<2?82:78} 132H${T<2?22:26}Z" fill="${col}" ${K}/>`;
+ const detail=c.rain?'<path d="M52 84v46" stroke="#40394f" stroke-width="2.5"/><circle cx="60" cy="102" r="2.5" fill="#40394f"/><circle cx="60" cy="116" r="2.5" fill="#40394f"/>':T===0?'<path d="M25 104h54M24 118h56M52 84v47" stroke="#40394f" stroke-width="2.5"/>':T===1?'<path d="M52 84v47M34 114h9M61 114h9" stroke="#40394f" stroke-width="2.5" stroke-linecap="round"/>':T<4?'<path d="M44 82l8 14 8-14M52 96v35" fill="none" stroke="#40394f" stroke-width="2.5"/>':"";
+ const fly=c.windy&&T<2,tail=fly?"M70 86q14-14 26-4t24-4":"M62 88l5 22",scarf=T<2?`<path d="M30 82Q52 94 74 82M${tail.slice(1)}" fill="none" stroke="#40394f" stroke-width="14" stroke-linecap="round"/><path d="${tail}M30 82Q52 94 74 82" fill="none" stroke="#ff8f80" stroke-width="9" stroke-linecap="round"/>`:"";
+ const cape=c.windy&&T>1&&!c.rain?`<path d="M68 84Q96 82 122 98Q108 104 118 120Q92 118 76 128Z" fill="#ff8f80" ${K}/>`:"";
+ const leaves=c.windy?`<g class="wind"><path d="M-8 28q10-10 18 0-10 8-18 0ZM104 40q9-8 16 1-10 7-16-1ZM-10 104q8-9 16 0-9 7-16 0Z" fill="#8fc77e" ${K} stroke-width="2"/><path d="M92 62h24M-12 70h18" stroke="#6aabf1" stroke-width="3.5" stroke-linecap="round"/></g>`:"";
+ const prop=c.ty||c.rain?"":T===0?`<rect x="4" y="108" width="20" height="18" rx="4" fill="#fff" ${K}/><path d="M9 101q-3-5 0-9M18 101q-3-5 0-9" fill="none" stroke="#9b94aa" stroke-width="2.5" stroke-linecap="round"/>`:T===4?`<path d="M14 118v14" ${K}/><rect x="5" y="92" width="18" height="28" rx="9" fill="#ff9db0" ${K}/>`:"";
+ return`<svg class="art" viewBox="-16 -12 140 172" role="img" aria-label="${c.name}">${leaves}${cape}${legs}${bare}${T===4&&!c.rain?arm(11,98):arm(T<2?14:10,116)}${body}${detail}<g transform="translate(52 50)">${face}${hat(c)}</g>${scarf}${prop}</svg>`}
+function hat(c){
+ if(c.ty)return`<path d="M-38-8Q-36-46 0-46T38-8Z" fill="#ffc94d" ${K}/><path d="M-44-8h88M-8-45v20M8-45v20" fill="none" ${K} stroke-width="5"/>`;
+ if(c.rain)return`<path d="M-38 8C-44-28-18-42 0-44S44-28 38 8Q32-22 0-24T-38 8Z" fill="#ffd34f" ${K}/>`;
+ if(c.xmas)return`<path d="M-30-16Q-22-50 6-54Q34-52 44-24Q30-34 26-14Z" fill="#e5484d" ${K}/><rect x="-34" y="-22" width="66" height="13" rx="6.5" fill="#fff" ${K}/><circle cx="44" cy="-20" r="7" fill="#fff" ${K}/>`;
+ if(c.tier===0)return`<path d="M-34-10Q-32-42 0-42T34-10Q0-22-34-10Z" fill="#ff8f80" ${K}/><circle cy="-42" r="7" fill="#fff" ${K}/>`;
+ if(c.tier===4)return`<path d="M-24-16Q-22-42 0-42T24-16Z" fill="#ffe08a" ${K}/><ellipse cy="-15" rx="44" ry="7" fill="#ffe08a" ${K}/><rect x="-21" y="-3" width="18" height="12" rx="5" fill="#40394f"/><rect x="3" y="-3" width="18" height="12" rx="5" fill="#40394f"/><path d="M-4 2h8" ${K}/>`;
+ return""}
+function drawChart(hs,go,back){
+ const L=26,R=356,T=16,Bm=164,max=Math.max(20,Math.ceil(Math.max(S.g1,...hs.map(o=>o.g))/5)*5),st=(R-L)/hs.length,y=v=>Bm-(Bm-T)*v/max;
+ let s="";for(let v=0;v<=max;v+=max>25?10:5)s+=`<line x1="${L}" x2="${R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-5}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+ const on=h=>(h>=go.a&&h<=go.b)||(h>=back.a&&h<=back.b);
+ hs.forEach((o,i)=>{const x=L+i*st+2,w=st-4,t=y(o.g),r=Math.min(4,w/2,Bm-t);
+  s+=`<path d="M${x} ${Bm}V${t+r}q0 ${-r} ${r} ${-r}h${w-2*r}q${r} 0 ${r} ${r}V${Bm}Z" fill="var(${on(o.h)?"--bar":"--bar2"})"/>`;
+  if(i%2===0)s+=`<text x="${x+w/2}" y="${Bm+17}" text-anchor="middle">${o.h}</text>`;
+  s+=`<rect data-i="${i}" x="${L+i*st}" y="${T}" width="${st}" height="${Bm-T}" fill="transparent"/>`});
+ s+=`<line x1="${L}" x2="${R}" y1="${y(S.g1)}" y2="${y(S.g1)}" stroke="var(--ink)" stroke-dasharray="4 3" pointer-events="none"/>`;
+ $("chart").innerHTML=s;
+ const base=`深色是通勤時段；虛線 ${f1(S.g1)} 以上建議搭公車。`;$("tip").textContent=base;
+ $("chart").onpointerover=$("chart").onclick=e=>{const o=hs[e.target.dataset?.i];if(o)$("tip").textContent=`${o.h}:00　陣風 ${f1(o.g)}，體感 ${Math.round(o.a)}°C，降雨 ${o.p}%`};
+ $("chart").onpointerleave=e=>{if(e.pointerType==="mouse")$("tip").textContent=base};
+ $("rows").innerHTML=hs.map(o=>`<tr><td>${o.h}:00</td><td>${f1(o.g)}</td><td>${Math.round(o.a)}°C</td><td>${o.p}%</td></tr>`).join("");
+}
+function sched(dir,date,from){return(off(date)?WE:WD).map(t=>min(t)+OFF[dir]).filter(m=>m>=from).slice(0,3).map(hm)}
+function liveMins(dir){const r=row(dir);if(!r)return[];return ests(r).map(m=>tw().m+m)}
+const row=dir=>{const r=B&&B.find(x=>x.Direction===(dir==="go"?1:0)&&x.StopName?.Zh_tw===(dir==="go"?"犁分":"北勢國中"));return r&&Date.now()-Date.parse(r.SrcUpdateTime||r.UpdateTime)<OLDB*6e4?r:null}; // 過舊的資料不當即時
+const ests=r=>{const at=Date.parse(r.SrcUpdateTime||r.UpdateTime);return(r.Estimates?.length?r.Estimates.map(e=>e.EstimateTime):[r.EstimateTime]).filter(e=>typeof e==="number"&&e>=0).map(e=>Math.floor((at+e*1000-Date.now())/6e4)).filter(m=>m>=-1).sort((a,b)=>a-b)};
+function live(dir){ // 1＝往靜宜大學（去學校），0＝往嘉陽高中（回程）
+ const r=row(dir);if(!r)return null;
+ if(r.StopStatus===3)return"末班已過";if(r.StopStatus===4)return"今日未營運";if(r.StopStatus===2)return"暫不停靠";
+ const es=ests(r);
+ if(es.length)return es[0]<=1?"即將進站":`${es[0]} 分鐘`;
+ return r.NextBusTime?`預定 ${tw(Date.parse(r.NextBusTime)).date===tw().date?r.NextBusTime.slice(11,16):"明日"}`:null}
+function drawBus(T,goPast){
+ const p=busPlan(T),item=dir=>{const n=T.today?live(dir):null,from=dir==="go"?(p&&!goPast?p.at-12:T.today?T.m:0):Math.max(min(S.back),T.today?T.m:0),l=sched(dir,T.date,from);
+  return`<div class="eta"><div><h3>${dir==="go"?"去學校：犁分站上車":"回程：北勢國中站上車"}</h3><p>往${dir==="go"?"靜宜大學":"嘉陽高中"}，車程約${dir==="go"?12:14}分鐘</p><p>${l.length?`${dir==="back"?`${hm(from)} 後`:""}約 ${l.join("、")} 到站`:"這個時間之後沒有班次"}</p></div>${n?`<div class="t">${n}</div>`:""}</div>`};
+ $("bus").innerHTML=goPast?item("back")+item("go"):item("go")+item("back");
+ if(B!==null||last)$("busnote").textContent=(!T.today?"明天的班次":live("go")||live("back")?"右側是目前的即時預估；列出的班次":"目前沒有最新的即時預估，請重新整理或點下方按鈕查看。列出的班次")+"由發車時刻推估，可能差幾分鐘，請提早5分鐘到站。";
+}
+function fail(){W=null;fresh();$("wbody").hidden=$("verdict").hidden=$("wear").hidden=$("chartbox").hidden=true;$("wmsg").hidden=false;$("wmsg").innerHTML='現在讀不到天氣，所以先不給建議。請按「重新整理」，或看<a href="https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6601300">氣象署沙鹿預報</a>。'}
+async function refresh(){
+ if(busy)return;busy=true;$("refresh").disabled=true;fresh();
+ // 每次更新各抓一次，不使用瀏覽器暫存
+ const wx=()=>get(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=wind_gusts_10m,apparent_temperature&hourly=wind_gusts_10m,apparent_temperature,precipitation_probability,precipitation&wind_speed_unit=ms&timezone=Asia%2FTaipei&forecast_days=2`);
+ const w=wx().catch(()=>new Promise(k=>setTimeout(k,4000)).then(wx)); // 天氣失敗會自動再試一次；公車不重試，免得多用額度
+ const b=get("https://tdx.transportdata.tw/api/basic/v2/Bus/EstimatedTimeOfArrival/City/Taichung/162?$format=JSON");
+ const[x,y,z]=await Promise.allSettled([w,b,getAlerts()]);
+ last=Date.now();W=x.status==="fulfilled"&&x.value?.hourly?.time?x.value:null;B=y.status==="fulfilled"&&Array.isArray(y.value)?y.value:null;A=z.status==="fulfilled"?z.value:null;
+ busy=false;$("refresh").disabled=false;if(!W)fail();draw()}
+function fill(){for(const e of $("form").elements)if(e.name)e.type==="checkbox"?e.checked=S[e.name]:e.value=S[e.name]}
+$("form").onsubmit=e=>{e.preventDefault();const n={};for(const i of e.target.elements)if(i.name)n[i.name]=i.type==="checkbox"?i.checked:i.type==="number"?+i.value:i.value;
+ if(min(n.back)<=min(n.arrive)){$("formmsg").textContent="回程時間要晚於到校時間。";return}
+ S=n;try{localStorage.setItem("commute2",JSON.stringify(S));$("formmsg").textContent="已儲存。"}catch{$("formmsg").textContent="這次有效，但手機不允許保存設定。"}draw();scrollTo({top:0,behavior:"smooth"})};
+$("reset").onclick=()=>{S={...DEF};try{localStorage.removeItem("commute2")}catch{}fill();$("formmsg").textContent="已恢復預設。";draw()};
+$("refresh").onclick=refresh;
+$("pick").onclick=e=>{const a=e.target.dataset?.a;if(!a)return;S.arrive=a;try{localStorage.setItem("commute2",JSON.stringify(S))}catch{}fill();draw()};
+$("doll").onclick=()=>{if(!C)return;say(C,ti+1);const d=$("doll");d.classList.remove("hop");void d.offsetWidth;d.classList.add("hop")};
+// 每次開啟、按重新整理、或離開1分鐘後回來都重抓。每次用掉1次公車查詢額度（每個IP每天20次）
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&last&&Date.now()-last>6e4)refresh()});
+addEventListener("pageshow",e=>{if(e.persisted)refresh()});
+setInterval(()=>{if(last)draw()},60000);
+fill();draw();refresh();
+</script>
+</body>
+</html>
