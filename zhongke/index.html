@@ -15,8 +15,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
 <title>中科上下班</title>
 <style>
-:root{color-scheme:light;--bg:#d9eef5;--card:#fffdf8;--ink:#40394f;--ink2:#6b647a;--line:#e6dfd6;--bar:#257de0;--bar2:#b6d5f8;--btn:#1b64be;--moto:#d8f3df;--car:#ffe9b8}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#1b2233;--card:#262e42;--ink:#f5f0ea;--ink2:#b9b8c8;--line:#3e4862;--bar:#519ced;--bar2:#33547a;--btn:#9dc8f7;--moto:#24473a;--car:#4d4128}}
+:root{color-scheme:light;--bg:#d9eef5;--card:#fffdf8;--ink:#40394f;--ink2:#6b647a;--line:#e6dfd6;--bar:#257de0;--bar2:#b6d5f8;--btn:#1b64be;--moto:#d8f3df;--car:#ffe9b8;--wear:#ffe3e0}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#1b2233;--card:#262e42;--ink:#f5f0ea;--ink2:#b9b8c8;--line:#3e4862;--bar:#519ced;--bar2:#33547a;--btn:#9dc8f7;--moto:#24473a;--car:#4d4128;--wear:#4c3340}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Huninn,ui-rounded,system-ui,-apple-system,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif}
 main{max-width:520px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px 40px}
@@ -39,6 +39,7 @@ a{color:var(--btn)}:focus-visible{outline:3px solid var(--bar);outline-offset:2p
 #verdict[data-m=moto]{background:var(--moto)}#verdict[data-m=car]{background:var(--car)}
 .say{font-size:30px;font-weight:700;line-height:1.3;margin:4px 0}
 #why{margin-bottom:12px}
+#wear{background:var(--wear)}.wear{display:grid;grid-template-columns:124px 1fr;gap:14px;align-items:center}.wear ul{list-style:none;margin:0;padding:0}.wear li{padding:3px 0;line-height:1.4;font-size:15px}.wear .main{font-size:20px;font-weight:700}.temps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.temps div{background:var(--card);border-radius:18px;padding:10px 12px;font-size:14px;line-height:1.45}.temps b{display:block;font-size:17px}
 .plan{padding:12px 14px;border-radius:18px;background:var(--card)}.plan b{display:block;font-size:24px;line-height:1.35}.plan p{font-size:15px}
 svg{display:block;width:100%;height:auto;touch-action:pan-y}#chart text{fill:var(--ink2);font-size:12px}
 .wind{animation:blow 2.4s ease-in-out infinite alternate}@keyframes blow{from{transform:translateX(-6px)}to{transform:translateX(8px)}}
@@ -65,8 +66,9 @@ footer{font-size:13px;color:var(--ink2)}[hidden]{display:none!important}
 <section id="verdict" hidden><div id="scene"></div><p class="say" id="say"></p><p id="why"></p>
  <div class="pick" id="pick" role="group" aria-label="交通方式"><button type="button" data-v="moto">🛵 摩托車</button><button type="button" data-v="car">🚗 汽車</button></div>
  <div class="plan" id="plan"></div></section>
+<section id="wear" hidden><h2 id="wtitle"></h2><div class="wear"><div id="doll"></div><ul id="wlist"></ul></div><div class="temps" id="temps"></div></section>
 <section id="chartbox" hidden><h2>逐時下雨機率（%）</h2><p id="tip"></p><svg id="chart" viewBox="0 0 360 190" role="img" aria-label="逐時下雨機率長條圖，數字見下方表格"></svg>
- <details><summary>看逐時數字</summary><table><thead><tr><th>時段</th><th>下雨機率</th><th>雨量</th><th>陣風</th></tr></thead><tbody id="rows"></tbody></table></details></section>
+ <details><summary>看逐時數字</summary><table><thead><tr><th>時段</th><th>下雨機率</th><th>雨量</th><th>陣風</th><th>體感</th></tr></thead><tbody id="rows"></tbody></table></details></section>
 <section><details><summary>設定時間與標準</summary><form id="form">
  <label>上班時間<input type="time" name="arrive" required></label><label>下班時間<input type="time" name="back" required></label>
  <label>騎摩托車幾分鐘<input type="number" name="moto" min="1" max="120" required></label>
@@ -85,6 +87,10 @@ const BUF=5;        // 提早幾分鐘到
 const WET=0.5;      // 每小時雨量 mm 以上，機率不高也當成會下雨
 const GALE=8;       // 陣風幾級以上，沒有官方特報也提醒
 const AFTER=60;     // 下班後幾分鐘改看下一個上班日
+/* 穿著門檻（體感溫度°C），和北勢國中那頁相同 */
+const FREEZE=5;     // 以下：羽絨＋毛衣、圍巾毛帽手套
+const SCARF=8;      // 以下：厚外套再加圍巾；高於這個只要厚外套
+const COAT=15;      // 以下：厚外套
 const PTS=[["沙鹿",24.24,120.57],["大雅",24.23,120.625]]; // 兩端都查，取較高的
 const HOL=new Set("2026-12-25 2027-01-01 2027-02-04 2027-02-05 2027-02-08 2027-02-09 2027-02-10 2027-03-01 2027-04-05 2027-04-06 2027-04-30 2027-06-09 2027-09-15 2027-09-28 2027-10-11 2027-10-25 2027-12-24 2027-12-31".split(" "));
 /* ========================= */
@@ -108,12 +114,12 @@ async function get(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),1
 /* Open-Meteo 的機率、雨量、陣風都是「前一小時」：標 08:00 的是 7–8 點。這裡的 h 是該小時的結束時刻 */
 function hours(date){const n=v=>typeof v==="number"?v:null,a=W[0].hourly;
  return a.time.map((t,i)=>{const at=(k,f)=>{const x=W.map(w=>n(w.hourly[k][i]));return x.includes(null)?null:f?x:Math.max(...x)};
-  return{t,ps:at("precipitation_probability",1),p:at("precipitation_probability"),r:at("precipitation"),g:at("wind_gusts_10m")}})
+  return{t,ps:at("precipitation_probability",1),p:at("precipitation_probability"),r:at("precipitation"),g:at("wind_gusts_10m"),c:(x=>x.includes(null)?null:Math.min(...x))(W.map(w=>n(w.hourly.apparent_temperature?.[i])))}})
  .map(o=>{const h=+o.t.slice(11,13),d=o.t.slice(0,10);return h?{...o,h,d}:{...o,h:24,d:new Date(Date.parse(d+"T00:00Z")-864e5).toISOString().slice(0,10)}})
  .filter(o=>o.d===date&&o.p!==null&&o.r!==null&&o.g!==null).map(o=>({...o,g:bf(o.g)}))}
 function windows(){const t=Math.max(S.moto,S.car)+BUF,a=min(S.arrive),b=min(S.back);return[{n:"上班",s:a-t,e:a},{n:"下班",s:b,e:b+t-BUF}]}
 function leg(w,hs){const x=hs.filter(o=>o.h>w.s/60&&o.h<=Math.ceil(w.e/60));if(!x.length)return null;
- const m=x.reduce((a,b)=>b.p>a.p?b:a);return{...w,a:x[0].h-1,b:x.at(-1).h,p:m.p,ps:m.ps,r:Math.max(...x.map(o=>o.r)),g:Math.max(...x.map(o=>o.g))}}
+ const a0=x[0].h-1,cs=hs.filter(o=>o.h>=a0&&o.h<=x.at(-1).h&&o.c!==null).map(o=>o.c),m=x.reduce((a,b)=>b.p>a.p?b:a);return{...w,c:cs.length?Math.min(...cs):null,a:a0,b:x.at(-1).h,p:m.p,ps:m.ps,r:Math.max(...x.map(o=>o.r)),g:Math.max(...x.map(o=>o.g))}}
 /* 中央氣象署：官方特報與臺中市12小時降雨機率。在隔離的 iframe 讀取，碰不到這個網頁的內容 */
 function getCwa(){return new Promise((ok,no)=>{const f=document.createElement("iframe");f.sandbox="allow-scripts";f.hidden=true;
  const end=(fn,x)=>{clearTimeout(t);removeEventListener("message",on);f.remove();fn(x)},on=e=>{if(e.source===f.contentWindow)e.data&&typeof e.data==="object"?end(ok,{al:e.data.c&&typeof e.data.c==="object"?parseAlerts(e.data):null,pop:parsePop(e.data.p)}):end(no,Error("cwa"))},t=setTimeout(()=>end(no,Error("timeout")),12000);
@@ -161,6 +167,22 @@ function drawPlan(T,v,ls,going){const m=PICK||v.mode,t=S[m],nm=m==="moto"?"騎�
  const head=!going?`${S.back} ${nm}回家`:v.ty?`${hm(lv)} 出門`:T.today&&d<=0?"現在就出門！":T.today&&d<=60?`再 ${d} 分鐘出門（${hm(lv)}）`:`${T.name} ${hm(lv)} 出門`;
  $("plan").innerHTML=`<b>${head}</b><p>${v.ty?"如果照常上班：":""}${nm}約 ${t} 分鐘（估計值，可在設定修改）${going?`，提早 ${BUF} 分鐘到`:`，約 ${hm(min(S.back)+t)} 到家`}。</p><p>${tips.join("")}</p>${going?`<p>${map}</p>`:""}`;
  $("scene").innerHTML=scene(m,v)}
+/* 穿著：看還沒過的上下班時段，取最低體感，再依交通方式、風、雨調整 */
+const tierOf=t=>t<=FREEZE?0:t<=COAT?1:t<=20?2:t<=25?3:4;
+const outfit=t=>["羽絨或厚外套＋毛衣",t<=SCARF?"厚外套＋圍巾":"厚外套就夠了","薄外套＋長袖上衣","長袖，或短袖加薄外套","短袖，透氣就好"][tierOf(t)];
+function drawWear(T,v,ls){const xs=ls.filter(l=>l.c!==null);$("wear").hidden=!xs.length;if(!xs.length)return;
+ const moto=(PICK||v.mode)==="moto",t=Math.round(Math.min(...xs.map(l=>l.c))),tier=tierOf(t),scarf=t<=SCARF,windy=v.g>=S.lv,rain=v.rain,li=[];
+ if(xs.length>1){const d=Math.round(xs[0].c)-Math.round(xs[1].c);if(d>=5)li.push(`下班體感會少 ${d} 度，外套一定要帶`);else if(d<=-5)li.push("早上比較冷，洋蔥式穿法，中午好穿脫")}
+ if(tier===0)li.push(moto?"加圍巾、毛帽，手套一定要戴":"加圍巾、毛帽和手套");else if(scarf&&moto)li.push("騎車會更冷，戴手套");
+ if(moto&&tier<4&&windy)li.push("外套選防風的");
+ if(!moto&&tier<2)li.push("車上比較暖，外套選好穿脫的");
+ if(rain)li.push(moto?"穿雨衣、套鞋套，帶一雙備用襪子":windy?"風大雨傘容易開花，穿有帽子的外套":"帶雨傘，穿不怕濕的鞋");
+ if(tier===4)li.push(moto?"騎車罩件薄外套防曬，記得帶水":"記得防曬和帶水");
+ const name=v.ty?"安全第一包":rain?"雨衣小黃包":windy?(scarf?"圍巾飛飛包":"披風小超人包"):["熱呼呼暖暖包",scarf?"圍巾包":"牛仔外套包","輕外套包","散步包","消暑冰棒包"][tier];
+ $("wtitle").textContent=`${xs[0].n==="上班"?T.name:"下班"}穿什麼：${name}`;
+ $("doll").innerHTML=doll({tier,scarf,rain,windy,ty:v.ty,name});
+ $("wlist").innerHTML=`<li class="main">${outfit(t)}</li>`+[`最低體感 ${t}°C（${moto?"騎摩托車":"開車"}）`,...li].map(x=>`<li>${x}</li>`).join("");
+ $("temps").innerHTML=xs.length>1?xs.map(l=>`<div>${l.n}體感<b>${Math.round(l.c)}°C</b>${outfit(Math.round(l.c))}</div>`).join(""):""}
 const K='stroke="#40394f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
 const face=`<path d="M-34 18C-44-8-20-26 0-34 20-26 44-8 34 18 28 31-28 31-34 18Z" fill="#fff4df" ${K}/><path d="M0-33v13M-9-28l3 10M9-28l-3 10" fill="none" ${K} stroke-width="2.5"/><circle cx="-12" cy="4" r="3.4" fill="#40394f"/><circle cx="12" cy="4" r="3.4" fill="#40394f"/><ellipse cx="-21" cy="12" rx="5.5" ry="3.5" fill="#ffab9f"/><ellipse cx="21" cy="12" rx="5.5" ry="3.5" fill="#ffab9f"/><path d="M-5 11q5 6 10 0" fill="none" ${K}/>`;
 function scene(m,v){const wheel=(x,r)=>`<circle cx="${x}" cy="126" r="${r}" fill="#5b5470" ${K}/><circle cx="${x}" cy="126" r="${r/2.6}" fill="#fff"/>`;
@@ -170,6 +192,25 @@ function scene(m,v){const wheel=(x,r)=>`<circle cx="${x}" cy="126" r="${r}" fill
  const coat=v.rain?"#ffd34f":"#7cc6a4",cap=v.rain?"#ffd34f":"#6aabf1";
  const moto=`<path d="M112 122c-6-22 6-32 24-32h18l12 22h22l10-50" fill="none" stroke="#40394f" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="M112 122c-6-22 6-32 24-32h18l12 22h22l10-50" fill="none" stroke="#ff8f80" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M186 58h20" ${K}/><path d="M134 88q2-26 18-28 16 2 16 28Z" fill="${coat}" ${K}/><path d="M160 72l28-8" ${K}/>${wheel(118,14)}${wheel(204,14)}<g transform="translate(150 42) scale(.82)">${face}<path d="M-37 0C-38-30-16-42 0-42S38-30 37 0Q0-14-37 0Z" fill="${cap}" ${K}/></g>`;
  return`<svg viewBox="0 0 320 146" role="img" aria-label="${m==="car"?"小包子開車":"小包子騎摩托車"}"><path d="M10 143h300" stroke="#40394f" stroke-width="3" stroke-linecap="round" stroke-dasharray="26 10" opacity=".35"/>${m==="car"?car:moto}${gusts}${rain}</svg>`}
+function doll(c){const T=c.tier,col=c.rain?"#ffd34f":["#6f8fd8","#4f7cac","#7cc6a4","#f2a7b5","#8ecbf0"][T];
+ const legs=`<path d="M41 128v20M63 128v20" stroke="#5b5470" stroke-width="11" stroke-linecap="round"/>${c.rain?`<path d="M41 140v11h-6M63 140v11h6" fill="none" stroke="#40394f" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/><path d="M41 140v11h-6M63 140v11h6" fill="none" stroke="#ff8f80" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>`:`<path d="M36 152h10M59 152h10" stroke="#40394f" stroke-width="7" stroke-linecap="round"/>`}`;
+ const arm=(w,e)=>`<path d="M30 92Q18 ${e-10} 17 ${e}M74 92Q86 ${e-10} 87 ${e}" fill="none" stroke="#40394f" stroke-width="${w+5}" stroke-linecap="round"/><path d="M30 92Q18 ${e-10} 17 ${e}M74 92Q86 ${e-10} 87 ${e}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+ const bare=T===4&&!c.rain?`<path d="M24 98L17 116M80 98L87 116" stroke="#40394f" stroke-width="13" stroke-linecap="round"/><path d="M24 98L17 116M80 98L87 116" stroke="#fff4df" stroke-width="8" stroke-linecap="round"/>`:"";
+ const body=`<path d="M28 86Q52 74 76 86L${T<2?82:78} 132H${T<2?22:26}Z" fill="${col}" ${K}/>`;
+ const detail=c.rain?'<path d="M52 84v46" stroke="#40394f" stroke-width="2.5"/><circle cx="60" cy="102" r="2.5" fill="#40394f"/><circle cx="60" cy="116" r="2.5" fill="#40394f"/>':T===0?'<path d="M25 104h54M24 118h56M52 84v47" stroke="#40394f" stroke-width="2.5"/>':T===1?'<path d="M40 80l12 13 12-13 6 3-10 17-8-7-8 7-10-17Z" fill="#7ba3cc" stroke="#40394f" stroke-width="2.5" stroke-linejoin="round"/><path d="M52 93v38" stroke="#40394f" stroke-width="2.5"/><path d="M31 104h13v9l-6.5 4-6.5-4ZM60 104h13v9l-6.5 4-6.5-4Z" fill="#456e9b" stroke="#40394f" stroke-width="2" stroke-linejoin="round"/><path d="M48.5 98v31M55.5 98v31M25 127h22M57 127h22" stroke="#ffc97a" stroke-width="1.600" stroke-dasharray="3 2.200"/><g fill="#e0a04a" stroke="#40394f" stroke-width="1"><circle cx="37.500" cy="107.500" r="1.700"/><circle cx="66.5" cy="107.500" r="1.700"/><circle cx="52" cy="104" r="2.200"/><circle cx="52" cy="119" r="2.200"/></g>':T<4?'<path d="M44 82l8 14 8-14M52 96v35" fill="none" stroke="#40394f" stroke-width="2.5"/>':"";
+ const fly=c.windy&&c.scarf,tail=fly?"M70 86q14-14 26-4t24-4":"M62 88l5 22",scarf=c.scarf?`<path d="M30 82Q52 94 74 82M${tail.slice(1)}" fill="none" stroke="#40394f" stroke-width="14" stroke-linecap="round"/><path d="${tail}M30 82Q52 94 74 82" fill="none" stroke="#ff8f80" stroke-width="9" stroke-linecap="round"/>`:"";
+ const cape=c.windy&&!c.scarf&&!c.rain?`<path d="M68 84Q96 82 122 98Q108 104 118 120Q92 118 76 128Z" fill="#ff8f80" ${K}/>`:"";
+ const leaves=c.windy?`<g class="wind"><path d="M-8 28q10-10 18 0-10 8-18 0ZM104 40q9-8 16 1-10 7-16-1ZM-10 104q8-9 16 0-9 7-16 0Z" fill="#8fc77e" ${K} stroke-width="2"/><path d="M92 62h24M-12 70h18" stroke="#6aabf1" stroke-width="3.5" stroke-linecap="round"/></g>`:"";
+ const prop=c.ty||c.rain?"":T===0?`<rect x="4" y="108" width="20" height="18" rx="4" fill="#fff" ${K}/><path d="M9 101q-3-5 0-9M18 101q-3-5 0-9" fill="none" stroke="#9b94aa" stroke-width="2.5" stroke-linecap="round"/>`:T===4?`<path d="M14 118v14" ${K}/><rect x="5" y="92" width="18" height="28" rx="9" fill="#ff9db0" ${K}/>`:"";
+ return`<svg class="art" viewBox="-16 -12 140 172" role="img" aria-label="${c.name}">${leaves}${cape}${legs}${bare}${T===4&&!c.rain?arm(11,98):arm(T<2?14:10,116)}${body}${detail}<g transform="translate(52 50)">${face}${hat(c)}</g>${scarf}${prop}</svg>`}
+function hat(c){
+ if(c.gold)return`<path d="M-24-20l-5-24 15 10 14-17 14 17 15-10-5 24Z" fill="#ffb52e" ${K}/><circle cy="-31" r="3.5" fill="#e5486a"/>`;
+ if(c.ty)return`<path d="M-38-8Q-36-46 0-46T38-8Z" fill="#ffc94d" ${K}/><path d="M-44-8h88M-8-45v20M8-45v20" fill="none" ${K} stroke-width="5"/>`;
+ if(c.rain)return`<path d="M-38 8C-44-28-18-42 0-44S44-28 38 8Q32-22 0-24T-38 8Z" fill="#ffd34f" ${K}/>`;
+ if(c.xmas)return`<path d="M-30-16Q-22-50 6-54Q34-52 44-24Q30-34 26-14Z" fill="#e5484d" ${K}/><rect x="-34" y="-22" width="66" height="13" rx="6.5" fill="#fff" ${K}/><circle cx="44" cy="-20" r="7" fill="#fff" ${K}/>`;
+ if(c.tier===0)return`<path d="M-34-10Q-32-42 0-42T34-10Q0-22-34-10Z" fill="#ff8f80" ${K}/><circle cy="-42" r="7" fill="#fff" ${K}/>`;
+ if(c.tier===4)return`<path d="M-24-16Q-22-42 0-42T24-16Z" fill="#ffe08a" ${K}/><ellipse cy="-15" rx="44" ry="7" fill="#ffe08a" ${K}/><rect x="-21" y="-3" width="18" height="12" rx="5" fill="#40394f"/><rect x="3" y="-3" width="18" height="12" rx="5" fill="#40394f"/><path d="M-4 2h8" ${K}/>`;
+ return""}
 function drawChart(all,ls){const hs=all.filter(o=>o.h>=7&&o.h<=21),L=30,R=356,Tp=16,B=164,st=(R-L)/hs.length,y=v=>B-(B-Tp)*v/100;
  let s="";for(const v of[0,25,50,75,100])s+=`<line x1="${L}" x2="${R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-5}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
  const on=h=>ls.some(l=>l&&h>l.a&&h<=l.b);
@@ -179,7 +220,7 @@ function drawChart(all,ls){const hs=all.filter(o=>o.h>=7&&o.h<=21),L=30,R=356,Tp
  s+=`<line x1="${L}" x2="${R}" y1="${y(S.pop)}" y2="${y(S.pop)}" stroke="var(--ink)" stroke-dasharray="4 3" pointer-events="none"/>`;
  $("chart").innerHTML=s;const b=`深色是上下班時段，虛線是 ${S.pop}%。點長條看數字。`;$("tip").textContent=b;
  $("chart").onpointerover=$("chart").onclick=e=>{const o=hs[e.target.dataset?.i];if(o)$("tip").textContent=`${o.h-1}–${o.h} 點　下雨 ${o.p}%，雨量 ${+o.r.toFixed(1)} 毫米，陣風 ${o.g} 級`};
- $("rows").innerHTML=hs.map(o=>`<tr><td>${o.h-1}–${o.h} 點</td><td>${o.p}%</td><td>${+o.r.toFixed(1)} 毫米</td><td>${o.g} 級</td></tr>`).join("")}
+ $("rows").innerHTML=hs.map(o=>`<tr><td>${o.h-1}–${o.h} 點</td><td>${o.p}%</td><td>${+o.r.toFixed(1)} 毫米</td><td>${o.g} 級</td><td>${o.c===null?"–":Math.round(o.c)+"°C"}</td></tr>`).join("")}
 function draw(){const T=target(),ws=windows();drawDays(T);
  const age=last?(Date.now()-last)/6e4:0,bad=x=>`<span class="bad">${x}</span>`;
  $("stamp").innerHTML=busy?"正在抓最新資料…":!last?"":(W?age>OLD?bad(`預報是 ${hm(tw(last).m)} 抓的，請重新整理`):`✓ 預報 ${hm(tw(last).m)} 更新`:bad("逐時預報抓不到"))+"　"+(C?.al?"✓ 氣象署特報已查":bad("氣象署特報抓不到"));
@@ -196,10 +237,10 @@ function draw(){const T=target(),ws=windows();drawDays(T);
  $("msg").hidden=!notes.length;$("msg").innerHTML=notes.join("<br>");
  $("verdict").hidden=!left.length;$("chartbox").hidden=!hs.length;
  if(left.length){const v=decide(left,al),going=left.some(l=>l.n==="上班");$("verdict").dataset.m=v.mode;
-  $("say").textContent=v.ty?"颱風天，先別出門":`${going?T.name:"下班"}建議${v.mode==="car"?"開車":"騎摩托車"}`;$("why").textContent=v.why;drawPlan(T,v,left,going)}
+  $("say").textContent=v.ty?"颱風天，先別出門":`${going?T.name:"下班"}建議${v.mode==="car"?"開車":"騎摩托車"}`;$("why").textContent=v.why;drawPlan(T,v,left,going);drawWear(T,v,left)}else $("wear").hidden=true;
  if(hs.length)drawChart(hs,ls)}
 async function refresh(){if(busy)return;busy=true;$("refresh").disabled=true;draw();
- const wx=()=>get(`https://api.open-meteo.com/v1/forecast?latitude=${PTS.map(p=>p[1])}&longitude=${PTS.map(p=>p[2])}&hourly=precipitation_probability,precipitation,wind_gusts_10m&wind_speed_unit=ms&timezone=Asia%2FTaipei&forecast_days=14`);
+ const wx=()=>get(`https://api.open-meteo.com/v1/forecast?latitude=${PTS.map(p=>p[1])}&longitude=${PTS.map(p=>p[2])}&hourly=precipitation_probability,precipitation,wind_gusts_10m,apparent_temperature&wind_speed_unit=ms&timezone=Asia%2FTaipei&forecast_days=14`);
  const[x,y]=await Promise.allSettled([wx().catch(()=>new Promise(k=>setTimeout(k,4000)).then(wx)),getCwa()]);
  W=x.status==="fulfilled"&&Array.isArray(x.value)&&x.value.length===PTS.length&&x.value.every(w=>w?.hourly?.time)?x.value:null;C=y.status==="fulfilled"?y.value:null;
  last=Date.now();busy=false;$("refresh").disabled=false;draw()}
